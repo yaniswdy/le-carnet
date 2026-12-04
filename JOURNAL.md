@@ -6,4 +6,5 @@
 - creation du depot github avec github desktop, projet ouvert dans webstrom
 - creation des fichier index.html styles.css, script.js et JOURNAL.md
 - catalogue de vrai 12 produit de la boutique en tableau d'objets
-
+- affichage des 12 produits dans une liste < ul> avec creatElement + appendchlid
+- prix formates avec toFixed(2) et le symbole euro
