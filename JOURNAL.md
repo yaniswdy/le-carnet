@@ -1,2 +1,9 @@
-04/12/2026
-creation du projet / initailisaion
+# JOURNAL DE BORD
+
+## 04/12/2026 - ETAPE 0 ET 1: mise en place et donnees du catalogue
+
+### fait:
+- creation du depot github avec github desktop, projet ouvert dans webstrom
+- creation des fichier index.html styles.css, script.js et JOURNAL.md
+- catalogue de vrai 12 produit de la boutique en tableau d'objets
+
