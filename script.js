@@ -55,3 +55,4 @@ btnTout.addEventListener("click", () => {
     afficherProduits(produits)
 })
 afficherProduits(produits)
+
