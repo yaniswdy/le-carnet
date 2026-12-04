@@ -55,4 +55,26 @@ btnTout.addEventListener("click", () => {
     afficherProduits(produits)
 })
 afficherProduits(produits)
+const commandes = []
+const formulaire = document.getElementById("commande")
+formulaire.addEventListener("submit", (event) => {
+    event.preventDefault()
+    console.log("formulaire envoye")
+    const nomClient = document.getElementById("l-name").value
+    const telephoneClient = document.getElementById("phone").value
+    const dateRetrait = document.getElementById("date-ret").value
+    const heureRetrait = document.getElementById("heure-ret").value
+    const remarque = document.getElementById("message").value
+    const reglement = document.querySelector('input[name="regle"]:checked').value
+    const commande = {
+        nomClient : nomClient,
+        telephoneClient : telephoneClient,
+        dateRetrait : dateRetrait,
+        heureRetrait : heureRetrait,
+        remarque : remarque,
+        reglement : reglement,
+        statut: "recue"
+    }
+    commandes.push(commande)
 
+})

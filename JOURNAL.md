@@ -10,3 +10,6 @@
 - prix formates avec toFixed(2) et le symbole euro
 - 5 boutons (Tout, Pains, Viennoiseries, Traiteur, Pâtisseries) avec addEventListener
 - Une seule fonction afficherProduits(liste) qui vide puis affiche la liste reçue
+- Formulaire HTML (nom, téléphone, date, heure, remarque, règlement) avec label/for, required, fieldset/legend
+- Au submit : lecture des champs, création d'un objet commande (statut "recue"), ajout au tableau commandes
+
