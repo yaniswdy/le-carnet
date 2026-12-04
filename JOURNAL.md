@@ -8,3 +8,5 @@
 - catalogue de vrai 12 produit de la boutique en tableau d'objets
 - affichage des 12 produits dans une liste < ul> avec creatElement + appendchlid
 - prix formates avec toFixed(2) et le symbole euro
+- 5 boutons (Tout, Pains, Viennoiseries, Traiteur, Pâtisseries) avec addEventListener
+- Une seule fonction afficherProduits(liste) qui vide puis affiche la liste reçue
