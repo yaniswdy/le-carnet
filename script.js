@@ -15,13 +15,36 @@ const produits = [
     {nom: "millefeuille", categorie: "patisseries", prix: 3.8, disponibilite: "permanent", dateDebut: null, dateFin: null},
     {nom: "ecrin caramel", categorie: "patisseries", prix: 4.6, disponibilite: "saison", dateDebut: "2026-10-01", dateFin: "2027-01-01"}
 ]
-
+let lignes = []
+const ligneCommande = document.getElementById("lignes-commande")
+function afficherLignes(){
+    ligneCommande.innerHTML = ''
+    lignes.forEach(produit => {
+        const li = document.createElement("li")
+        prixTotalProduit = produit.prixUnitaire * produit.quantite
+        li.textContent = `${produit.nomProduit} x${produit.quantite} : ` + prixTotalProduit.toFixed(2)
+        ligneCommande.appendChild(li)
+    })
+}
 const listeCatalogue = document.getElementById("catalogue-prod")
 function afficherProduits(liste){
     listeCatalogue.innerHTML = ''
     liste.forEach(produit => {
         const li = document.createElement("li")
+        const boutonAjouter = document.createElement("button")
+        boutonAjouter.textContent = "ajouter"
+        boutonAjouter.addEventListener("click", () =>{
+            const produitSelectionne = lignes.find(element => element.nomProduit === produit.nom)
+            if (produitSelectionne){
+                produitSelectionne.quantite += 1
+            }else{
+                lignes.push({nomProduit: produit.nom, quantite: 1, prixUnitaire: produit.prix})
+
+            }
+            afficherLignes()
+        })
         li.textContent = `${produit.nom}  ${produit.prix.toFixed(2)}€`
+        li.appendChild(boutonAjouter)
         listeCatalogue.appendChild(li)
     })
 }
@@ -56,9 +79,16 @@ btnTout.addEventListener("click", () => {
 })
 afficherProduits(produits)
 const commandes = []
+const messageFormulaire = document.getElementById("message-formulaire")
 const formulaire = document.getElementById("commande")
 formulaire.addEventListener("submit", (event) => {
     event.preventDefault()
+    if (lignes.length === 0){
+        console.log("produit non selectionne.")
+        messageFormulaire.textContent = 'Veuillez selectionner au moins un produit'
+        formulaire.reset()
+        return
+    }
     console.log("formulaire envoye")
     const nomClient = document.getElementById("l-name").value
     const telephoneClient = document.getElementById("phone").value
@@ -73,8 +103,13 @@ formulaire.addEventListener("submit", (event) => {
         heureRetrait : heureRetrait,
         remarque : remarque,
         reglement : reglement,
+        lignes: lignes,
         statut: "recue"
     }
+    messageFormulaire.textContent = 'Votre commande a bien ete validee'
     commandes.push(commande)
-
+    console.log(commandes)
+    lignes = []
+    afficherLignes()
+    formulaire.reset()
 })
