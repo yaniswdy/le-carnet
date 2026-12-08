@@ -135,3 +135,7 @@ dist
 .yarn/install-state.gz
 .pnp.*
 /.idea
+.prettierignore
+.prettierrc
+package-lock.json
+package.json
