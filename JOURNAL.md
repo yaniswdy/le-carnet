@@ -34,3 +34,21 @@
 **En mes mots :** (pourquoi la 1re commande garde ses croissants après lignes = [] ?)
 
 **Prochaine étape :** afficher la liste des commandes enregistrées
+## 08/12/2026 – Étape 5 : liste des commandes
+
+**Fait :**
+- Numéro automatique : compteur prochainNumero (let, global), toString().padStart(4, "0") → "0142"
+- Total : lignes.reduce((somme, ligne) => somme + ligne.quantite * ligne.prixUnitaire, 0)
+- afficherCommandes() : numéro, client, retrait, total, statut, Payée / À payer
+
+**Appris :**
+- Un nombre ne peut pas commencer par 0 → le numéro est une chaîne
+- reduce renvoie un résultat (ne modifie rien) ; le 0 = valeur de départ de l'accumulateur
+- Nombres à virgule imprécis (1.4 * 2 + 1.1) → plus tard, prix en centimes
+- toFixed renvoie une chaîne → on stocke des nombres, on formate seulement à l'affichage
+- Condition ternaire : condition ? valeurA : valeurB
+- En cas d'erreur de saisie, ne pas faire reset() : on garde ce que le vendeur a tapé
+
+**En mes mots :** (pourquoi lignes = [] ne vide pas la 1re commande ?)
+
+**Prochaine étape :** 6 – règles métier (dates, 48 h, disponibilité)
