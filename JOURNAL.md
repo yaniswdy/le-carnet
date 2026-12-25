@@ -52,3 +52,43 @@
 **En mes mots :** (pourquoi lignes = [] ne vide pas la 1re commande ?)
 
 **Prochaine étape :** 6 – règles métier (dates, 48 h, disponibilité)
+## 25/12/2026 – Roadmap 1 : passage à Next.js
+
+**Fait :**
+- Appli HTML/JS réécrite avec Next.js et des composants React (Catalogue, FormulaireCommande, ListeCommandes)
+- Règles métier isolées dans lib/regles.js : date passée, week-end, saison, total
+- Premiers tests Vitest (6)
+
+## 26/12/2026 – Roadmap 2, lot A : statuts des commandes
+
+**Fait :**
+- Organisation multi-agents : un développeur, un testeur et un relecteur en lecture seule
+- 11 changements de statut autorisés, chacun réservé au vendeur ou au pâtissier ; Retirée, Refusée et Annulée sont définitifs
+- Refus avec motif obligatoire, conservé et visible au comptoir et au labo
+- Annulation avec confirmation, possible de Reçue à Prête
+- « Encaisser et remettre » : la commande à payer passe en Payée et Retirée
+- Liste affichée deux fois : comptoir et labo (bloc minimal, la vraie vue labo est l'étape 3)
+
+**Choix techniques :**
+- Machine à états : une table { de, vers, role } plutôt que des if → une seule source pour les boutons et les contrôles
+- Comparaison avec === : un rôle ou un statut inconnu est refusé sans cas particulier
+- Fonctions pures : appliquerChangementStatut renvoie une nouvelle commande, sans modifier l'ancienne → testable sans React
+- Règle vérifiée même si le bouton est masqué : l'affichage guide, la règle protège les données
+- prompt, confirm et alert natifs pour l'instant, à remplacer à l'étape Design
+
+**Tests :**
+- Vitest : 167 tests, dont les 128 combinaisons (8 statuts de départ x 8 d'arrivée x 2 rôles) : 11 autorisées, 117 interdites
+- Rôles et statuts inconnus, motifs vides, règlement ; une transition interdite ne modifie aucune donnée
+- 8 erreurs introduites exprès dans une copie du code : toutes détectées
+- Navigateur : parcours complet, refus, annulation, paiement, sans erreur de l'appli dans la console
+
+**Limites :**
+- Pas de connexion ni de serveur : le rôle organise l'écran, ce n'est pas une sécurité
+- Les commandes disparaissent au rechargement de la page (localStorage à l'étape 4)
+- Composants React vérifiés dans le navigateur, sans test automatique
+- Changement de statut non annoncé aux lecteurs d'écran (étape Design)
+- Reportés : plafond du matin, modification d'une commande existante
+
+**En mes mots :** (pourquoi vérifier la transition alors que le bouton interdit n'est pas affiché ?)
+
+**Prochaine étape :** lot B – saisie (quantités, total, délai de 48 h, produit indisponible)
