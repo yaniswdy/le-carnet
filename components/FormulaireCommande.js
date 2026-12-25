@@ -1,7 +1,12 @@
 import { useState } from "react";
-import { verifierCommande } from "../lib/regles";
+import { calculerTotal, verifierClient, verifierCommande } from "../lib/regles";
 
-export default function FormulaireCommande({ lignes, onEnregistrer }) {
+export default function FormulaireCommande({
+  lignes,
+  onModifierQuantite,
+  onRetirer,
+  onEnregistrer,
+}) {
   const [message, setMessage] = useState("");
 
   function envoyer(event) {
@@ -9,7 +14,9 @@ export default function FormulaireCommande({ lignes, onEnregistrer }) {
     const formulaire = event.currentTarget;
     const infos = Object.fromEntries(new FormData(formulaire));
 
-    const erreur = verifierCommande(lignes, infos.dateRetrait, infos.heureRetrait);
+    const erreur =
+      verifierClient(infos.nomClient, infos.telephoneClient) ??
+      verifierCommande(lignes, infos.dateRetrait, infos.heureRetrait);
     if (erreur) {
       setMessage(erreur);
       return;
@@ -32,7 +39,7 @@ export default function FormulaireCommande({ lignes, onEnregistrer }) {
           type="tel"
           id="telephoneClient"
           name="telephoneClient"
-          placeholder="1234567890"
+          placeholder="06 12 34 56 78"
           required
         />
       </div>
@@ -58,13 +65,53 @@ export default function FormulaireCommande({ lignes, onEnregistrer }) {
       <ul>
         {lignes.map((ligne) => (
           <li key={ligne.nomProduit}>
-            {ligne.nomProduit} x{ligne.quantite} :{" "}
-            {(ligne.prixUnitaire * ligne.quantite).toFixed(2)}€
+            {ligne.nomProduit}{" "}
+            <button
+              type="button"
+              aria-label={`Diminuer la quantité de ${ligne.nomProduit}`}
+              disabled={ligne.quantite < 2}
+              onClick={() => onModifierQuantite(ligne.nomProduit, ligne.quantite - 1)}
+            >
+              −
+            </button>
+            <input
+              type="number"
+              min="1"
+              step="1"
+              required
+              aria-label={`Quantité de ${ligne.nomProduit}`}
+              value={ligne.quantite}
+              onChange={({ target }) =>
+                onModifierQuantite(
+                  ligne.nomProduit,
+                  target.value === "" ? "" : Number(target.value),
+                )
+              }
+            />
+            <button
+              type="button"
+              aria-label={`Augmenter la quantité de ${ligne.nomProduit}`}
+              onClick={() => onModifierQuantite(ligne.nomProduit, Number(ligne.quantite) + 1)}
+            >
+              +
+            </button>{" "}
+            {calculerTotal([ligne]).toFixed(2)}€{" "}
+            <button
+              type="button"
+              aria-label={`Retirer ${ligne.nomProduit}`}
+              onClick={() => onRetirer(ligne.nomProduit)}
+            >
+              Retirer
+            </button>
           </li>
         ))}
       </ul>
+      <p>Total : {calculerTotal(lignes).toFixed(2)}€</p>
       <p role="status">{message}</p>
-      <button type="submit">Enregistrer la commande</button>
+      {/* Efface l'ancien message même si le navigateur bloque l'envoi. */}
+      <button type="submit" onClick={() => setMessage("")}>
+        Enregistrer la commande
+      </button>
     </form>
   );
 }
