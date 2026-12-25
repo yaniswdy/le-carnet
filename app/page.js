@@ -4,7 +4,7 @@ import { useState } from "react";
 import Catalogue from "../components/Catalogue";
 import FormulaireCommande from "../components/FormulaireCommande";
 import ListeCommandes from "../components/ListeCommandes";
-import { calculerTotal } from "../lib/regles";
+import { appliquerChangementStatut, calculerTotal, verifierChangementStatut } from "../lib/regles";
 
 const PREMIER_NUMERO = 142;
 
@@ -38,19 +38,33 @@ export default function Page() {
     setLignes([]);
   }
 
-  function changerStatut(numero, statut, messagePatissier = null) {
-    setCommandes(
-      commandes.map((commande) =>
-        commande.numero === numero ? { ...commande, statut, messagePatissier } : commande,
-      ),
-    );
+  function changerStatut(numero, statut, role, message) {
+    const commande = commandes.find((c) => c.numero === numero);
+    const erreur = verifierChangementStatut(commande, statut, role, message);
+    if (erreur) {
+      alert(erreur);
+      return;
+    }
+    const modifiee = appliquerChangementStatut(commande, statut, role, message);
+    setCommandes(commandes.map((c) => (c.numero === numero ? modifiee : c)));
   }
 
   return (
     <main>
       <Catalogue onAjouter={ajouterProduit} />
       <FormulaireCommande lignes={lignes} onEnregistrer={enregistrerCommande} />
-      <ListeCommandes commandes={commandes} onChangerStatut={changerStatut} />
+      <ListeCommandes
+        titre="Comptoir : commandes"
+        role="vendeur"
+        commandes={commandes}
+        onChangerStatut={changerStatut}
+      />
+      <ListeCommandes
+        titre="Labo : commandes"
+        role="patissier"
+        commandes={commandes}
+        onChangerStatut={changerStatut}
+      />
     </main>
   );
 }
