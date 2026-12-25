@@ -13,6 +13,25 @@ Cahier des charges : docs/cahier-des-charges.pdf (la roadmap ci-dessous est prio
 - À la fin, résume en quelques lignes ce que tu as fait et pourquoi.
 - Réponds en français, court et direct.
 
+## Travail multi-agents
+- L'agent principal planifie, répartit, vérifie et m'explique. Agents : developpeur, testeur, reviewer.
+- Petite retouche sans règle métier : l'agent principal la fait seul.
+- Fonctionnalité : plan validé → developpeur → testeur et reviewer en parallèle → corrections → ma validation.
+- Un fichier = un seul agent à la fois. Les `*.test.js` appartiennent au testeur, le reste du code au developpeur.
+- Chaque brief contient : objectif, règles métier utiles, fichiers autorisés, critères de fin.
+- Deux cycles de correction maximum. Si des tests échouent encore, le lot n'est pas terminé : on m'en parle.
+- Aucun commit, push ou fusion sans mon accord explicite, même si un skill le demande.
+- Ne pas utiliser les agents génériques de Superpowers (subagent-driven-development) : ils doublonnent les nôtres.
+- « Terminé » = tests et build passés, parcours joué dans le navigateur, relecture sans point bloquant.
+- Résumé final : choix techniques, alternatives écartées, questions possibles en entretien.
+
+## Règles métier tranchées
+- Chaque changement de statut est réservé à un rôle : vendeur ou pâtissier. Retirée, Refusée et Annulée sont définitifs.
+- Un refus exige un motif non vide. Une annulation exige une confirmation et reste possible de Reçue à Prête.
+- Délai de 48 h : 20 pains ou plus au total, ou un produit marqué `commande48h`. Seuil provisoire, à garder dans une constante.
+- Commande à payer : « Encaisser et remettre » la passe en Payée et Retirée. Pas de vrai système de paiement.
+- Reporté : plafond du matin, modification d'une commande existante.
+
 ## Roadmap (objectif : 5 janvier 2027)
 1. Passer l'appli JS actuelle sous Next.js, règles métier dans regles.js
 2. Vue comptoir : catalogue, saisie, statuts, recherche
