@@ -1,0 +1,24 @@
+{
+  "name": "appli-commandes-boulangerie",
+  "version": "1.0.0",
+  "description": "",
+  "main": "script.js",
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yaniswdy/Appli-Commandes-Boulangerie.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/yaniswdy/Appli-Commandes-Boulangerie/issues"
+  },
+  "homepage": "https://github.com/yaniswdy/Appli-Commandes-Boulangerie#readme",
+  "devDependencies": {
+    "prettier": "3.10.2"
+  }
+}
