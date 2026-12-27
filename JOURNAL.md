@@ -201,3 +201,39 @@
 **En mes mots :** (pourquoi masquer le comptoir plutôt que le retirer de la page ?)
 
 **Prochaine étape :** étape 4 – sauvegarde avec localStorage
+
+## 28/12/2026 – Roadmap 4 : sauvegarde avec localStorage
+
+**Fait :**
+- Commandes conservées après fermeture et réouverture : numéro, statut, règlement, message du pâtissier
+- Prochain numéro sauvegardé : il ne redescend pas, même si une commande est écartée
+- Sauvegarde abîmée : original copié à part, commandes valides gardées, message affiché ; si la copie échoue, l'original n'est jamais réécrit
+- Stockage plein ou bloqué : l'appli continue, prévient et réessaie à chaque modification
+- Deux onglets synchronisés, par exemple le comptoir dans l'un et le labo dans l'autre
+
+**Choix techniques :**
+- Une donnée relue n'est pas fiable : chaque champ est contrôlé, comme une saisie
+- Relire la sauvegarde avant chaque modification → on part de la version la plus récente, pas de celle affichée
+- Ne rien réécrire en réponse à l'événement storage, sauf pour réparer → un onglet n'efface pas le travail de l'autre
+- En cas de conflit après un échec d'écriture : bloquer et prévenir plutôt que fusionner, ce qui serait complexe
+- Lecture après le montage : localStorage n'existe pas pendant le build
+- Stockage passé en paramètre → les tests simulent des pannes sans navigateur
+- Numéro de version dans la sauvegarde, pour faire évoluer le format
+
+**Tests :**
+- Vitest : 426 tests, dont 93 pour cette étape (données fictives) ; 24 erreurs introduites exprès, toutes détectées
+- Navigateur : 8 statuts identiques après réouverture, cycle complet dans deux onglets, stockage réellement plein, non-régression des étapes 2 et 3
+- Défauts trouvés et corrigés : relecture périmée après une fenêtre prompt dans Chrome (attente de 50 ms), onglet en échec qui écrasait les commandes de l'autre
+
+**Limites (localStorage est provisoire, avant le backend) :**
+- Deux modifications au même instant dans deux onglets : la dernière écriture gagne ; les 50 ms réduisent le risque sans l'éliminer
+- Onglet bloqué : ses nouvelles commandes n'existent qu'à l'écran, leurs numéros peuvent resservir après rechargement
+- Sauvegarde effacée à la main avec deux onglets ouverts : le second doit être rechargé
+- Sauvegarde totalement illisible : la numérotation repart de 0142 si le prochain numéro n'est plus lisible
+- Copies de secours sans bouton pour les restaurer
+- Noms et téléphones en clair, sur un seul navigateur
+- À revoir pendant les tests finaux : Firefox, Safari, mobile
+
+**En mes mots :** (pourquoi contrôler des données que l'appli a elle-même enregistrées ?)
+
+**Prochaine étape :** étape 5 – tests finaux et déploiement Vercel
