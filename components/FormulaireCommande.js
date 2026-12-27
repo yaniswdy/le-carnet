@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { calculerTotal, verifierClient, verifierCommande } from "../lib/regles";
+import {
+  calculerTotal,
+  estQuantiteValide,
+  QUANTITE_MAX,
+  verifierClient,
+  verifierCommande,
+} from "../lib/regles";
 
 export default function FormulaireCommande({
   lignes,
@@ -77,9 +83,11 @@ export default function FormulaireCommande({
             <input
               type="number"
               min="1"
+              max={QUANTITE_MAX}
               step="1"
               required
               aria-label={`Quantité de ${ligne.nomProduit}`}
+              aria-invalid={!estQuantiteValide(ligne.quantite)}
               value={ligne.quantite}
               onChange={({ target }) =>
                 onModifierQuantite(
@@ -91,11 +99,17 @@ export default function FormulaireCommande({
             <button
               type="button"
               aria-label={`Augmenter la quantité de ${ligne.nomProduit}`}
+              disabled={ligne.quantite >= QUANTITE_MAX}
               onClick={() => onModifierQuantite(ligne.nomProduit, Number(ligne.quantite) + 1)}
             >
               +
             </button>{" "}
-            {calculerTotal([ligne]).toFixed(2)}€{" "}
+            {estQuantiteValide(ligne.quantite) && `${calculerTotal([ligne]).toFixed(2)}€`}
+            {/* Toujours présent : un lecteur d'écran n'annonce que les changements d'une zone existante. */}
+            <span role="status">
+              {!estQuantiteValide(ligne.quantite) &&
+                `Quantité invalide : entrez un nombre entier de 1 à ${QUANTITE_MAX}`}
+            </span>{" "}
             <button
               type="button"
               aria-label={`Retirer ${ligne.nomProduit}`}
@@ -106,7 +120,12 @@ export default function FormulaireCommande({
           </li>
         ))}
       </ul>
-      <p>Total : {calculerTotal(lignes).toFixed(2)}€</p>
+      <p>
+        Total :{" "}
+        {lignes.every((ligne) => estQuantiteValide(ligne.quantite))
+          ? `${calculerTotal(lignes).toFixed(2)}€`
+          : "corrigez les quantités invalides pour l'afficher"}
+      </p>
       <p role="status">{message}</p>
       {/* Efface l'ancien message même si le navigateur bloque l'envoi. */}
       <button type="submit" onClick={() => setMessage("")}>
