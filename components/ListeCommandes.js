@@ -7,8 +7,8 @@ export default function ListeCommandes({ commandes, onChangerStatut }) {
   const [confirmation, setConfirmation] = useState("");
   const commandesAffichees = rechercherCommandes(commandes, recherche);
 
-  function changerStatut(numero, statut, role, message) {
-    if (onChangerStatut(numero, statut, role, message)) {
+  async function changerStatut(numero, statut, role, message) {
+    if (await onChangerStatut(numero, statut, role, message)) {
       setConfirmation(statut === "retiree" ? `La commande ${numero} a été remise au client` : "");
     }
   }

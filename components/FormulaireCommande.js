@@ -29,7 +29,7 @@ export default function FormulaireCommande({
     }
 
     onEnregistrer(infos);
-    setMessage("Votre commande a bien été enregistrée");
+    setMessage("La commande a été ajoutée");
     formulaire.reset();
   }
 
