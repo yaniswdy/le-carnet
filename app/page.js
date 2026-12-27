@@ -4,7 +4,12 @@ import { useState } from "react";
 import Catalogue from "../components/Catalogue";
 import FormulaireCommande from "../components/FormulaireCommande";
 import ListeCommandes from "../components/ListeCommandes";
-import { appliquerChangementStatut, calculerTotal, verifierChangementStatut } from "../lib/regles";
+import {
+  appliquerChangementStatut,
+  calculerTotal,
+  normaliserTelephone,
+  verifierChangementStatut,
+} from "../lib/regles";
 
 const PREMIER_NUMERO = 142;
 
@@ -13,21 +18,30 @@ export default function Page() {
   const [commandes, setCommandes] = useState([]);
 
   function ajouterProduit(produit) {
-    const dejaPresent = lignes.some((ligne) => ligne.nomProduit === produit.nom);
-    if (dejaPresent) {
-      setLignes(
-        lignes.map((ligne) =>
-          ligne.nomProduit === produit.nom ? { ...ligne, quantite: ligne.quantite + 1 } : ligne,
-        ),
-      );
+    const dejaPresente = lignes.find((ligne) => ligne.nomProduit === produit.nom);
+    if (dejaPresente) {
+      // Number : la quantité vaut "" quand le champ est vide.
+      modifierQuantite(produit.nom, Number(dejaPresente.quantite) + 1);
     } else {
       setLignes([...lignes, { nomProduit: produit.nom, quantite: 1, prixUnitaire: produit.prix }]);
     }
   }
 
+  function modifierQuantite(nomProduit, quantite) {
+    setLignes(
+      lignes.map((ligne) => (ligne.nomProduit === nomProduit ? { ...ligne, quantite } : ligne)),
+    );
+  }
+
+  function retirerProduit(nomProduit) {
+    setLignes(lignes.filter((ligne) => ligne.nomProduit !== nomProduit));
+  }
+
   function enregistrerCommande(infos) {
     const commande = {
       ...infos,
+      nomClient: infos.nomClient.trim(),
+      telephoneClient: normaliserTelephone(infos.telephoneClient),
       numero: (PREMIER_NUMERO + commandes.length).toString().padStart(4, "0"),
       total: calculerTotal(lignes),
       lignes,
@@ -52,7 +66,12 @@ export default function Page() {
   return (
     <main>
       <Catalogue onAjouter={ajouterProduit} />
-      <FormulaireCommande lignes={lignes} onEnregistrer={enregistrerCommande} />
+      <FormulaireCommande
+        lignes={lignes}
+        onModifierQuantite={modifierQuantite}
+        onRetirer={retirerProduit}
+        onEnregistrer={enregistrerCommande}
+      />
       <ListeCommandes
         titre="Comptoir : commandes"
         role="vendeur"

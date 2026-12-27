@@ -25,8 +25,14 @@ export default function Catalogue({ onAjouter }) {
       <ul>
         {produitsAffiches.map((produit) => (
           <li key={produit.nom}>
-            {produit.nom} {produit.prix.toFixed(2)}€{" "}
-            <button onClick={() => onAjouter(produit)}>ajouter</button>
+            {produit.nom} {produit.prix.toFixed(2)}€ {!produit.disponible && "(indisponible) "}
+            <button
+              aria-label={`Ajouter ${produit.nom}`}
+              disabled={!produit.disponible}
+              onClick={() => onAjouter(produit)}
+            >
+              ajouter
+            </button>
           </li>
         ))}
       </ul>
