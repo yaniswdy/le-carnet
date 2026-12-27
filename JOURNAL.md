@@ -125,3 +125,37 @@
 **En mes mots :** (pourquoi passer « maintenant » en paramètre plutôt que lire l'heure dans la fonction ?)
 
 **Prochaine étape :** lot C – recherche et retrait
+
+## 28/12/2026 – Roadmap 2, lot C : recherche et retrait
+
+**Fait :**
+- Recherche au comptoir par numéro, nom ou téléphone, dans toutes les commandes quel que soit leur statut
+- Accents et majuscules ignorés ; téléphone accepté avec espaces, points, tirets ou +33
+- Numéro exact en premier, même sans les zéros du début : « 142 » et « 0142 » donnent la commande 0142
+- Tri par date puis heure de retrait, au comptoir et au labo
+- Sans recherche : Retirées et Annulées masquées, Refusées visibles (le client doit être rappelé)
+- Produits, quantités, remarque et règlement affichés dans les deux listes ; téléphone au comptoir seulement
+- Message de confirmation avec le numéro après le retrait d'une commande
+
+**Choix techniques :**
+- État dérivé : la liste affichée est recalculée à partir des commandes et de la recherche → rien n'est stocké en double
+- filter crée un nouveau tableau avant sort, qui trie sur place → l'état React n'est pas modifié
+- includes plutôt qu'une expression régulière construite avec la saisie → « ( » ou « * » ne provoquent pas d'erreur
+- normalize("NFD") sépare la lettre de son accent, qu'on retire ensuite
+- padStart complète la saisie avec des zéros avant de la comparer au numéro
+- changerStatut renvoie true ou false → la confirmation ne s'affiche que si le retrait a vraiment eu lieu
+
+**Tests :**
+- Vitest : 293 tests, dont 51 pour ce lot (statuts, formats de recherche, caractères spéciaux, ordre, numéro exact)
+- 23 erreurs introduites exprès dans une copie du code : toutes détectées
+- Navigateur : recherche, retrait avec et sans recherche, non-régression des lots A et B
+
+**Limites :**
+- La confirmation reste affichée jusqu'à la prochaine action de statut du vendeur
+- « +33 » ou « 0 » seuls trouvent toutes les commandes ; « leboeuf » ne trouve pas « Lebœuf »
+- Une remarque sur plusieurs lignes s'affiche sur une seule
+- Le téléphone est masqué au labo, mais pas protégé : il faudrait un serveur et une connexion
+
+**En mes mots :** (pourquoi copier le tableau avant de le trier ?)
+
+**Prochaine étape :** étape 3 – vue laboratoire
