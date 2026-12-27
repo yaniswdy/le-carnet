@@ -159,3 +159,45 @@
 **En mes mots :** (pourquoi copier le tableau avant de le trier ?)
 
 **Prochaine étape :** étape 3 – vue laboratoire
+
+## 28/12/2026 – Roadmap 3 : vue laboratoire
+
+**Fait :**
+- Deux vues sur une page : « Comptoir » et « Labo (N à valider) », avec un compteur toujours à jour
+- Quatre blocs au labo : À valider, En attente de confirmation, À préparer, Prêtes
+- Filtres par jour (aujourd'hui par défaut) et par catégorie ; « À valider » n'est jamais filtré
+- Commandes en retard signalées et toujours affichées, quels que soient les filtres
+- Message facultatif à l'acceptation, conservé jusqu'à la fin et visible dans les deux vues
+- Une commande non confirmée ne peut pas être mise en préparation
+- L'écran du labo s'actualise seul toutes les 15 secondes (retards, changement de jour)
+
+**Choix techniques :**
+- Comptoir masqué avec hidden, pas démonté → React garde le panier et les champs saisis
+- Compteur calculé à partir des commandes, sans état en plus → il ne peut pas être faux
+- Page générée au build : le labo n'est créé qu'à son ouverture, pour calculer la date dans le navigateur (hydratation)
+- jourLocal plutôt que toISOString, qui donne le jour UTC (faux autour de minuit)
+- setInterval dans un useEffect, arrêté en quittant le labo → les minuteries ne s'accumulent pas
+- Affichage d'une commande dans un seul composant (Commande.js), partagé par les deux vues
+
+**Tests :**
+- Vitest : 333 tests, dont 40 pour cette étape, identiques sous trois fuseaux horaires
+- 18 erreurs introduites exprès dans une copie du code : toutes détectées
+- Navigateur : saisie conservée au changement de vue, compteur, retards et minuit avec une horloge simulée, non-régression des lots A, B et C
+- Défaut trouvé et corrigé : une commande qui passait en retard sur un écran laissé ouvert n'était pas signalée
+
+**Limites :**
+- Les filtres du labo reviennent à leur valeur par défaut à chaque ouverture
+- Une fenêtre de message ouverte suspend l'actualisation, un onglet en arrière-plan la ralentit
+- Minuterie vérifiée dans le navigateur, sans test automatique
+- Sans serveur, deux appareils ne partagent pas les commandes
+
+**À revoir pendant les tests finaux (étapes 2 et 3) :**
+- Lecteur d'écran, mobile, autres navigateurs, grand nombre de commandes
+- Tests automatiques des composants React et de la minuterie
+- Changement de statut non annoncé au labo et focus clavier perdu
+- Recherche : « œ », apostrophe courbe, « +33 » ou « 0 » seuls
+- Remarque sur plusieurs lignes affichée sur une seule
+
+**En mes mots :** (pourquoi masquer le comptoir plutôt que le retirer de la page ?)
+
+**Prochaine étape :** étape 4 – sauvegarde avec localStorage
