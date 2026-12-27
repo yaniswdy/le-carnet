@@ -92,3 +92,36 @@
 **En mes mots :** (pourquoi vérifier la transition alors que le bouton interdit n'est pas affiché ?)
 
 **Prochaine étape :** lot B – saisie (quantités, total, délai de 48 h, produit indisponible)
+
+## 27/12/2026 – Roadmap 2, lot B : saisie des commandes
+
+**Fait :**
+- Quantités : boutons − et +, saisie au clavier, bouton Retirer, total de la commande
+- Quantité entière de 1 à 500 par produit ; si elle est invalide, une indication remplace le montant et le total, sans effacer la saisie
+- Délai de 48 h à partir de 20 pains au total, ou pour un produit marqué commande48h ; 48 h pile est accepté
+- Nom obligatoire ; téléphone au format 06… ou +33, enregistré sur 10 chiffres
+- Produit indisponible visible mais désactivé au catalogue, et refusé aussi par la règle métier
+- Nouveaux produits : royal 8 parts (48 h) et galette des rois (du 2 au 31 janvier 2027). Prix et disponibilités fictifs
+
+**Choix techniques :**
+- SEUIL_PAINS, DELAI_HEURES et QUANTITE_MAX en haut de lib/regles.js : un seul endroit à modifier
+- estQuantiteValide sert à la fois à l'affichage et à la validation → la règle n'est pas recopiée dans le composant
+- Date « maintenant » passée en paramètre → les tests donnent le même résultat quel que soit le jour
+- 48 h calculées en millisecondes → durée juste même au changement d'heure
+- JavaScript transforme le 30 février en 2 mars : on compare le jour obtenu au jour saisi
+- Le navigateur aide à la saisie, mais c'est la règle métier qui décide
+
+**Tests :**
+- Vitest : 242 tests, dont 75 pour ce lot (19/20 pains, 47 h 59/48 h, 500/501, téléphones, dates impossibles, disponibilités)
+- 26 erreurs introduites exprès dans une copie du code, toutes détectées ; une avait d'abord échappé aux tests, un cas a été ajouté
+- Navigateur : saisie conservée après chaque type d'erreur, quantités invalides, non-régression complète du lot A
+
+**Limites :**
+- La disponibilité se change dans le code : pas d'écran gérant
+- Le plafond de 500 et le seuil de 20 pains sont provisoires
+- La touche Entrée dans le champ quantité enregistre la commande si tout est rempli (comportement standard)
+- Composants React sans test automatique, essayés dans un seul navigateur, sans lecteur d'écran réel
+
+**En mes mots :** (pourquoi passer « maintenant » en paramètre plutôt que lire l'heure dans la fonction ?)
+
+**Prochaine étape :** lot C – recherche et retrait
