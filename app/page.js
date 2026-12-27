@@ -4,6 +4,7 @@ import { useState } from "react";
 import Catalogue from "../components/Catalogue";
 import FormulaireCommande from "../components/FormulaireCommande";
 import ListeCommandes from "../components/ListeCommandes";
+import VueLabo from "../components/VueLabo";
 import {
   appliquerChangementStatut,
   calculerTotal,
@@ -16,6 +17,8 @@ const PREMIER_NUMERO = 142;
 export default function Page() {
   const [lignes, setLignes] = useState([]);
   const [commandes, setCommandes] = useState([]);
+  const [vue, setVue] = useState("comptoir");
+  const nombreAValider = commandes.filter((commande) => commande.statut === "recue").length;
 
   function ajouterProduit(produit) {
     const dejaPresente = lignes.find((ligne) => ligne.nomProduit === produit.nom);
@@ -67,25 +70,25 @@ export default function Page() {
 
   return (
     <main>
-      <Catalogue onAjouter={ajouterProduit} />
-      <FormulaireCommande
-        lignes={lignes}
-        onModifierQuantite={modifierQuantite}
-        onRetirer={retirerProduit}
-        onEnregistrer={enregistrerCommande}
-      />
-      <ListeCommandes
-        titre="Comptoir : commandes"
-        role="vendeur"
-        commandes={commandes}
-        onChangerStatut={changerStatut}
-      />
-      <ListeCommandes
-        titre="Labo : commandes"
-        role="patissier"
-        commandes={commandes}
-        onChangerStatut={changerStatut}
-      />
+      <button aria-pressed={vue === "comptoir"} onClick={() => setVue("comptoir")}>
+        Comptoir
+      </button>
+      <button aria-pressed={vue === "labo"} onClick={() => setVue("labo")}>
+        Labo ({nombreAValider} à valider)
+      </button>
+      {/* Masqué et non démonté : la saisie en cours est conservée pendant le passage au labo. */}
+      <div hidden={vue !== "comptoir"}>
+        <Catalogue onAjouter={ajouterProduit} />
+        <FormulaireCommande
+          lignes={lignes}
+          onModifierQuantite={modifierQuantite}
+          onRetirer={retirerProduit}
+          onEnregistrer={enregistrerCommande}
+        />
+        <ListeCommandes commandes={commandes} onChangerStatut={changerStatut} />
+      </div>
+      {/* Monté à l'ouverture : le jour par défaut est ainsi calculé dans le navigateur. */}
+      {vue === "labo" && <VueLabo commandes={commandes} onChangerStatut={changerStatut} />}
     </main>
   );
 }

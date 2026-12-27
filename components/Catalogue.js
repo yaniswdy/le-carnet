@@ -1,13 +1,5 @@
 import { useState } from "react";
-import { produits } from "../lib/produits";
-
-const categories = [
-  { valeur: "tout", libelle: "TOUT" },
-  { valeur: "pains", libelle: "PAINS" },
-  { valeur: "viennoiseries", libelle: "VIENNOISERIE" },
-  { valeur: "traiteur", libelle: "TRAITEUR" },
-  { valeur: "patisseries", libelle: "PATISSERIE" },
-];
+import { categories, produits } from "../lib/produits";
 
 export default function Catalogue({ onAjouter }) {
   const [categorie, setCategorie] = useState("tout");
