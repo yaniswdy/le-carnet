@@ -1,4 +1,5 @@
-import { libellesStatuts, statutsPossibles } from "../lib/regles";
+import { useState } from "react";
+import { libellesStatuts, rechercherCommandes, statutsPossibles } from "../lib/regles";
 
 const libellesActions = {
   acceptee: "Accepter",
@@ -18,6 +19,10 @@ function libelleAction(commande, statut) {
 }
 
 export default function ListeCommandes({ titre, role, commandes, onChangerStatut }) {
+  const [recherche, setRecherche] = useState("");
+  const estComptoir = role === "vendeur";
+  const commandesAffichees = rechercherCommandes(commandes, recherche);
+
   function demanderChangement(numero, statut) {
     let message;
     if (statut === "refusee") {
@@ -33,14 +38,41 @@ export default function ListeCommandes({ titre, role, commandes, onChangerStatut
   return (
     <section>
       <h3>{titre}</h3>
+      {estComptoir && (
+        <div>
+          <label htmlFor="recherche">Rechercher (numéro, nom ou téléphone) : </label>
+          <input
+            type="search"
+            id="recherche"
+            value={recherche}
+            onChange={({ target }) => setRecherche(target.value)}
+          />
+        </div>
+      )}
+      {/* Toujours présent : un lecteur d'écran n'annonce que les changements d'une zone existante. */}
+      <p role="status">
+        {commandesAffichees.length === 0 &&
+          (recherche.trim()
+            ? "Aucune commande ne correspond à cette recherche"
+            : "Aucune commande à afficher")}
+      </p>
       <ul>
-        {commandes.map((commande) => (
+        {commandesAffichees.map((commande) => (
           <li key={commande.numero}>
-            {commande.numero} - {commande.nomClient} - {commande.dateRetrait} à{" "}
-            {commande.heureRetrait} - {commande.total.toFixed(2)}€ -{" "}
+            {commande.numero} - {commande.nomClient} -{" "}
+            {estComptoir && `${commande.telephoneClient} - `}
+            {commande.dateRetrait} à {commande.heureRetrait} - {commande.total.toFixed(2)}€ -{" "}
             {commande.reglement === "payee" ? "Payée" : "À payer"} -{" "}
             {libellesStatuts[commande.statut]}
-            {commande.messagePatissier && ` - ${commande.messagePatissier}`}{" "}
+            {commande.messagePatissier && ` - ${commande.messagePatissier}`}
+            <ul>
+              {commande.lignes.map((ligne) => (
+                <li key={ligne.nomProduit}>
+                  {ligne.quantite} × {ligne.nomProduit}
+                </li>
+              ))}
+            </ul>
+            {commande.remarque?.trim() && <p>Remarque : {commande.remarque}</p>}
             {statutsPossibles(commande.statut, role).map((statut) => (
               <button
                 key={statut}
