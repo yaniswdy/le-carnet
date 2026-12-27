@@ -52,15 +52,17 @@ export default function Page() {
     setLignes([]);
   }
 
+  // Renvoie true si le changement a eu lieu.
   function changerStatut(numero, statut, role, message) {
     const commande = commandes.find((c) => c.numero === numero);
     const erreur = verifierChangementStatut(commande, statut, role, message);
     if (erreur) {
       alert(erreur);
-      return;
+      return false;
     }
     const modifiee = appliquerChangementStatut(commande, statut, role, message);
     setCommandes(commandes.map((c) => (c.numero === numero ? modifiee : c)));
+    return true;
   }
 
   return (

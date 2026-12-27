@@ -20,6 +20,7 @@ function libelleAction(commande, statut) {
 
 export default function ListeCommandes({ titre, role, commandes, onChangerStatut }) {
   const [recherche, setRecherche] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const estComptoir = role === "vendeur";
   const commandesAffichees = rechercherCommandes(commandes, recherche);
 
@@ -32,7 +33,9 @@ export default function ListeCommandes({ titre, role, commandes, onChangerStatut
     if (statut === "annulee" && !confirm(`Annuler définitivement la commande ${numero} ?`)) {
       return;
     }
-    onChangerStatut(numero, statut, role, message);
+    if (onChangerStatut(numero, statut, role, message)) {
+      setConfirmation(statut === "retiree" ? `La commande ${numero} a été remise au client` : "");
+    }
   }
 
   return (
@@ -50,6 +53,7 @@ export default function ListeCommandes({ titre, role, commandes, onChangerStatut
         </div>
       )}
       {/* Toujours présent : un lecteur d'écran n'annonce que les changements d'une zone existante. */}
+      {estComptoir && <p role="status">{confirmation}</p>}
       <p role="status">
         {commandesAffichees.length === 0 &&
           (recherche.trim()
