@@ -305,3 +305,36 @@
 **En mes mots :** (pourquoi une zone d'annonce doit-elle exister avant son texte ?)
 
 **Prochaine étape :** lot 2 – fenêtres, focus et annonces
+
+## 29/12/2026 – Roadmap 6, lot 2 : fenêtres, focus et annonces
+
+**Fait :**
+- Quatre fenêtres (acceptation, refus, annulation, remise faite) à la place de prompt, confirm et alert
+- Refus sans motif : l'erreur s'affiche sous le champ et la fenêtre reste ouverte
+- Focus rendu au bouton d'origine, ou placé sur la commande ou le titre de sa rubrique après un changement
+- Annonces : une réussite s'efface après 5 s, une erreur reste jusqu'à sa fermeture ou au message suivant
+- Filtres du labo conservés après un passage au comptoir
+
+**Choix techniques :**
+- <dialog> natif → le navigateur bloque l'arrière-plan et gère Échap, sans bibliothèque
+- Fenêtre et filtres gérés dans app/page.js → ni l'actualisation du labo ni un changement de vue ne les effacent
+- changerStatut renvoie { ok: true } ou { ok: false, erreur } → la réussite et l'erreur ne se confondent plus
+- Garde de 500 ms en un seul endroit, relancée à l'ouverture et à la fermeture d'une fenêtre ou d'un message → elle ne filtre que la souris et le tactile, le clavier agit tout de suite
+- Entrée maintenue ignorée → la touche qui ouvre une fenêtre ne la valide pas
+- « Demain » calculé sur le calendrier et non par + 24 h → juste même au changement d'heure
+
+**Tests :**
+- Vitest : 465 tests, dont 27 nouveaux sur les montants et les dates autour de minuit, dans quatre fuseaux horaires
+- Navigateur (Edge) : fenêtres, focus, 264 essais de double clic à la souris et au tactile simulé, Entrée maintenue
+- Filtres du labo : jour courant, date précise et toutes les dates, y compris au passage de minuit
+- Défauts trouvés et corrigés : filtre du labo perdu en passant par le comptoir (trouvé à l'essai manuel), double clic traversant la croix d'une annonce, clavier ignoré juste après Échap
+
+**Limites :**
+- Deux appuis rapides sur Entrée : « Accepter » valide sans message, « Remettre » referme aussitôt l'écran de confirmation
+- Une date précise choisie au labo reste active les jours suivants ; le bouton « Aujourd'hui » arrive au lot 5
+- Les parcours dans le navigateur ne sont pas rejoués par npm test
+- À revoir au lot 6 : calendrier déroulant, Firefox, Safari, vrai téléphone, lecteur d'écran (annonce après une fenêtre), retour Android sur une fenêtre
+
+**En mes mots :** (pourquoi le filtre du labo se perdait-il en passant par le comptoir ?)
+
+**Prochaine étape :** lot 3 – nouvelle commande au comptoir
