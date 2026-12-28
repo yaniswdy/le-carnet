@@ -13,8 +13,14 @@ import {
 } from "../lib/regles";
 import { avertissementSauvegarde, CLE, enregistrer, relire, sessionVide } from "../lib/sauvegarde";
 
-// Imperceptible, mais laisse arriver les écritures en attente.
-const DELAI_RELECTURE_MS = 50;
+// Seul l'état "actif" affiche l'appli : lui seul détient le verrou.
+const messagesAcces = {
+  attente: "Ouverture de l'application…",
+  occupe: "L'application est déjà ouverte dans un autre onglet. Fermez-le pour continuer ici.",
+  incompatible:
+    "Ce navigateur ne permet pas de protéger les commandes. Utilisez un navigateur récent, en HTTPS et avec les cookies autorisés.",
+  actif: null,
+};
 
 // L'accès même à localStorage peut lever une exception : null est alors traité comme un échec.
 function ouvrirStockage() {
@@ -26,11 +32,11 @@ function ouvrirStockage() {
 }
 
 export default function Page() {
+  const [acces, setAcces] = useState("attente");
   const [lignes, setLignes] = useState([]);
   const [session, setSession] = useState(sessionVide);
   // Toujours à jour, même pour une action lancée avant le dernier affichage.
   const sessionCourante = useRef(sessionVide);
-  const changementsEnCours = useRef(new Set());
   const { commandes } = session;
   const [vue, setVue] = useState("comptoir");
   const nombreAValider = commandes.filter((commande) => commande.statut === "recue").length;
@@ -40,14 +46,59 @@ export default function Page() {
     setSession(nouvelleSession);
   }
 
-  // Après le montage : la page est pré-rendue sans accès au stockage.
+  // Un seul onglet actif : le verrou est gardé jusqu'à ce que la page soit quittée.
   useEffect(() => {
+    const controleur = new AbortController();
+    const { signal } = controleur;
+    let actif = false;
+
     const relireStockage = () => actualiser(relire(sessionCourante.current, ouvrirStockage()));
-    // null : tout le stockage a été vidé.
-    const surStockage = ({ key }) => (key === CLE || key === null) && relireStockage();
-    relireStockage();
+    // La dernière écriture de l'onglet précédent peut arriver après le verrou. null : stockage vidé.
+    const surStockage = ({ key }) => actif && (key === CLE || key === null) && relireStockage();
+    function rendreVerrou() {
+      actif = false;
+      controleur.abort();
+      setAcces("attente");
+    }
+    // Page quittée mais gardée en mémoire par le navigateur : elle rend le verrou, puis se recharge
+    // si l'on y revient.
+    const surRetour = ({ persisted }) => persisted && window.location.reload();
+
+    async function demanderVerrou() {
+      try {
+        // Mode strict : le premier montage est annulé avant d'avoir demandé le verrou.
+        await null;
+        await Promise.all([
+          // En attente tant que l'onglet garde le verrou.
+          navigator.locks.request(CLE, { signal }, () => {
+            // Verrou accordé juste avant l'annulation : il est aussitôt rendu.
+            if (signal.aborted) return;
+            actif = true;
+            relireStockage();
+            setAcces("actif");
+            return new Promise((resolve) => signal.addEventListener("abort", resolve));
+          }),
+          navigator.locks.query().then(({ pending }) => {
+            if (signal.aborted || !pending.some(({ name }) => name === CLE)) return;
+            setAcces((actuel) => (actuel === "attente" ? "occupe" : actuel));
+          }),
+        ]);
+      } catch {
+        // Une annulation n'est pas une incompatibilité.
+        if (!signal.aborted) setAcces("incompatible");
+      }
+    }
+
     window.addEventListener("storage", surStockage);
-    return () => window.removeEventListener("storage", surStockage);
+    window.addEventListener("pagehide", rendreVerrou);
+    window.addEventListener("pageshow", surRetour);
+    demanderVerrou();
+    return () => {
+      window.removeEventListener("storage", surStockage);
+      window.removeEventListener("pagehide", rendreVerrou);
+      window.removeEventListener("pageshow", surRetour);
+      rendreVerrou();
+    };
   }, []);
 
   function ajouterProduit(produit) {
@@ -93,15 +144,7 @@ export default function Page() {
   }
 
   // Renvoie true si le changement a eu lieu.
-  async function changerStatut(numero, statut, role, message) {
-    // Double clic : le second est ignoré, sans message d'erreur trompeur.
-    if (changementsEnCours.current.has(numero)) return false;
-    changementsEnCours.current.add(numero);
-    // prompt et confirm bloquent l'onglet : le navigateur doit d'abord recevoir les écritures des
-    // autres onglets, sinon la relecture serait périmée et effacerait leurs commandes.
-    await new Promise((resolve) => setTimeout(resolve, DELAI_RELECTURE_MS));
-    changementsEnCours.current.delete(numero);
-
+  function changerStatut(numero, statut, role, message) {
     const stockage = ouvrirStockage();
     const relue = relire(sessionCourante.current, stockage);
     // {} : une commande disparue de la sauvegarde n'autorise aucun changement.
@@ -121,28 +164,33 @@ export default function Page() {
   return (
     <main>
       <p>Démonstration : n'entrez pas de vraies données clients.</p>
-      {/* Toujours présents : un lecteur d'écran n'annonce que les changements d'une zone existante. */}
+      {/* Toujours présentes : un lecteur d'écran n'annonce que les changements d'une zone existante. */}
+      <p role="status">{messagesAcces[acces]}</p>
       <p role="status">{session.incident}</p>
       <p role="status">{avertissementSauvegarde(session)}</p>
-      <button aria-pressed={vue === "comptoir"} onClick={() => setVue("comptoir")}>
-        Comptoir
-      </button>
-      <button aria-pressed={vue === "labo"} onClick={() => setVue("labo")}>
-        Labo ({nombreAValider} à valider)
-      </button>
-      {/* Masqué et non démonté : la saisie en cours est conservée pendant le passage au labo. */}
-      <div hidden={vue !== "comptoir"}>
-        <Catalogue onAjouter={ajouterProduit} />
-        <FormulaireCommande
-          lignes={lignes}
-          onModifierQuantite={modifierQuantite}
-          onRetirer={retirerProduit}
-          onEnregistrer={enregistrerCommande}
-        />
-        <ListeCommandes commandes={commandes} onChangerStatut={changerStatut} />
-      </div>
-      {/* Monté à l'ouverture : le jour par défaut est ainsi calculé dans le navigateur. */}
-      {vue === "labo" && <VueLabo commandes={commandes} onChangerStatut={changerStatut} />}
+      {acces === "actif" && (
+        <>
+          <button aria-pressed={vue === "comptoir"} onClick={() => setVue("comptoir")}>
+            Comptoir
+          </button>
+          <button aria-pressed={vue === "labo"} onClick={() => setVue("labo")}>
+            Labo ({nombreAValider} à valider)
+          </button>
+          {/* Masqué et non démonté : la saisie en cours est conservée pendant le passage au labo. */}
+          <div hidden={vue !== "comptoir"}>
+            <Catalogue onAjouter={ajouterProduit} />
+            <FormulaireCommande
+              lignes={lignes}
+              onModifierQuantite={modifierQuantite}
+              onRetirer={retirerProduit}
+              onEnregistrer={enregistrerCommande}
+            />
+            <ListeCommandes commandes={commandes} onChangerStatut={changerStatut} />
+          </div>
+          {/* Monté à l'ouverture : le jour par défaut est ainsi calculé dans le navigateur. */}
+          {vue === "labo" && <VueLabo commandes={commandes} onChangerStatut={changerStatut} />}
+        </>
+      )}
     </main>
   );
 }
