@@ -120,6 +120,7 @@ export default function Page() {
 
   return (
     <main>
+      <p>Démonstration : n'entrez pas de vraies données clients.</p>
       {/* Toujours présents : un lecteur d'écran n'annonce que les changements d'une zone existante. */}
       <p role="status">{session.incident}</p>
       <p role="status">{avertissementSauvegarde(session)}</p>

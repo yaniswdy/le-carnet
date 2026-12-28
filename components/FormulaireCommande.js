@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   calculerTotal,
   estQuantiteValide,
@@ -14,6 +14,9 @@ export default function FormulaireCommande({
   onEnregistrer,
 }) {
   const [message, setMessage] = useState("");
+  // Avant le chargement du JavaScript, le navigateur enverrait le nom et le téléphone dans l'URL.
+  const [pret, setPret] = useState(false);
+  useEffect(() => setPret(true), []);
 
   function envoyer(event) {
     event.preventDefault();
@@ -128,7 +131,8 @@ export default function FormulaireCommande({
       </p>
       <p role="status">{message}</p>
       {/* Efface l'ancien message même si le navigateur bloque l'envoi. */}
-      <button type="submit" onClick={() => setMessage("")}>
+      {/* autoComplete : sinon, Firefox réactive le bouton au rechargement avant que l'appli soit prête. */}
+      <button type="submit" disabled={!pret} autoComplete="off" onClick={() => setMessage("")}>
         Enregistrer la commande
       </button>
     </form>
