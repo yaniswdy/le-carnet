@@ -237,3 +237,39 @@
 **En mes mots :** (pourquoi contrôler des données que l'appli a elle-même enregistrées ?)
 
 **Prochaine étape :** étape 5 – tests finaux et déploiement Vercel
+
+## 28/12/2026 – Roadmap 5 : tests finaux et onglet unique
+
+**Fait :**
+- Tests sur trois moteurs de navigateur : Chrome, Firefox et WebKit, en taille ordinateur et mobile
+- Un seul onglet actif à la fois ; les autres affichent « déjà ouverte » et prennent le relais automatiquement (remplace la synchronisation entre onglets de l'étape 4)
+- Navigateur sans Web Locks : message d'incompatibilité, aucune action possible
+- Mention « Démonstration » en haut de la page
+- Recherche : « leboeuf » trouve « Lebœuf », apostrophes droite et courbe équivalentes
+
+**Choix techniques :**
+- Verrou Web Locks gardé pendant toute la vie de l'onglet → aucun autre onglet ne peut modifier les commandes
+- Verrou à chaque écriture écarté : environ 30 ajouts perdus sur 600, car localStorage peut être lu périmé
+- IndexedDB écarté : 0 perte, mais une réécriture que le backend remplacerait
+- En cas de doute, l'appli bloque les actions plutôt que de risquer une perte
+- Page quittée mais gardée en mémoire par le navigateur : elle rend le verrou, puis se recharge au retour
+
+**Tests :**
+- Vitest : 438 tests ; le verrou, lui, n'est vérifié que dans le navigateur
+- Fermeture, rechargement, trois onglets, plantage (Chrome), prompt ouvert, sauvegarde abîmée : aucune perte sur la version finale
+- Défauts trouvés et corrigés : nom et téléphone dans l'URL si l'envoi précédait le chargement, liste périmée à la reprise sous WebKit, verrou gardé par une page quittée dans Chrome
+
+**Limites :**
+- Restriction temporaire à un onglet, jusqu'au backend : pas de comptoir et de labo côte à côte
+- WebKit : à la reprise, la liste peut rester périmée environ 0,1 s avant de se corriger seule
+- Recharger l'onglet actif pendant qu'un autre attend donne la main à l'autre
+- Double clic : le second clic peut toucher le bouton qui prend la place du premier
+- WebKit sous Windows n'est ni Safari ni un appareil Apple : iPhone, Mac, vrai téléphone et lecteur d'écran non testés
+
+**Reporté au design :**
+- Boutons petits et collés sur mobile, focus clavier perdu et changements de statut non annoncés
+- Remarque sur plusieurs lignes, icône et titre de l'onglet, commande future acceptée masquée par le filtre du jour
+
+**En mes mots :** (pourquoi un verrou à chaque écriture ne suffisait-il pas ?)
+
+**Prochaine étape :** étape 6 – design, puis publication sur Vercel
