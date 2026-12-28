@@ -22,6 +22,8 @@ Objectif : 5 janvier 2027. Étapes suivies dans `CLAUDE.md`. L'étape 6, le desi
 - Firefox, Safari, vrai téléphone et clavier virtuel
 - Lecteur d'écran réel, zoom à 200 % et contrastes mesurés
 - Retour à la page par les boutons précédent et suivant du navigateur
+- Choix d'une date dans le calendrier déroulant, à la souris et au doigt
+- Fenêtres : lecture de l'annonce après leur fermeture, retour Android, clavier virtuel ouvert
 
 Décisions prises pour ces lots :
 

@@ -6,12 +6,10 @@ import Commande from "./Commande";
 // Moins de 30 s : délai maximal attendu pour signaler un retard.
 const ACTUALISATION_MS = 15_000;
 
-export default function VueLabo({ commandes, onChangerStatut }) {
+export default function VueLabo({ commandes, filtre, onFiltrer, onDemanderStatut }) {
   const [maintenant, setMaintenant] = useState(() => new Date());
-  // null : filtre jamais touché, il suit le jour courant. "" : tous les jours.
-  const [jourChoisi, setJourChoisi] = useState(null);
-  const jour = jourChoisi ?? jourLocal(maintenant);
-  const [categorie, setCategorie] = useState("tout");
+  const { categorie } = filtre;
+  const jour = filtre.jour ?? jourLocal(maintenant);
 
   useEffect(() => {
     const minuterie = setInterval(() => setMaintenant(new Date()), ACTUALISATION_MS);
@@ -20,14 +18,14 @@ export default function VueLabo({ commandes, onChangerStatut }) {
 
   return (
     <section>
-      <h3>Labo : commandes</h3>
+      <h3 tabIndex={-1}>Labo : commandes</h3>
       <div>
         <label htmlFor="jourLabo">Jour de retrait (vide : tous les jours) : </label>
         <input
           type="date"
           id="jourLabo"
           value={jour}
-          onChange={({ target }) => setJourChoisi(target.value)}
+          onChange={({ target }) => onFiltrer({ ...filtre, jour: target.value })}
         />
       </div>
       <div>
@@ -35,7 +33,7 @@ export default function VueLabo({ commandes, onChangerStatut }) {
         <select
           id="categorieLabo"
           value={categorie}
-          onChange={({ target }) => setCategorie(target.value)}
+          onChange={({ target }) => onFiltrer({ ...filtre, categorie: target.value })}
         >
           {categories.map(({ valeur, libelle }) => (
             <option key={valeur} value={valeur}>
@@ -46,7 +44,7 @@ export default function VueLabo({ commandes, onChangerStatut }) {
       </div>
       {repartirCommandesLabo(commandes, jour, categorie, maintenant).map((bloc) => (
         <section key={bloc.titre}>
-          <h4>{bloc.titre}</h4>
+          <h4 tabIndex={-1}>{bloc.titre}</h4>
           {bloc.commandes.length === 0 && <p>Aucune commande à afficher</p>}
           <ul>
             {bloc.commandes.map((commande) => (
@@ -55,7 +53,7 @@ export default function VueLabo({ commandes, onChangerStatut }) {
                 commande={commande}
                 role="patissier"
                 enRetard={estEnRetard(commande, maintenant)}
-                onChangerStatut={onChangerStatut}
+                onDemanderStatut={onDemanderStatut}
               />
             ))}
           </ul>

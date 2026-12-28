@@ -24,6 +24,11 @@ dialog.fenetre {
   padding: 0;
   border: 0;
   overflow: auto;
+  /* Un nom de client très long passe à la ligne. */
+  overflow-wrap: anywhere;
+}
+.remise p {
+  font-size: 18px;
 }
 /* Le navigateur impose sinon du noir pur. .remise a sa propre couleur. */
 dialog.fenetre:not(.remise) {
