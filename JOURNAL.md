@@ -253,17 +253,19 @@
 - IndexedDB écarté : 0 perte, mais une réécriture que le backend remplacerait
 - En cas de doute, l'appli bloque les actions plutôt que de risquer une perte
 - Page quittée mais gardée en mémoire par le navigateur : elle rend le verrou, puis se recharge au retour
+- Double clic : un clic qui suit de moins d'une demi-seconde un changement de statut est ignoré, car un autre bouton a pu prendre la même place (sinon, la commande suivante pouvait être encaissée)
 
 **Tests :**
 - Vitest : 438 tests ; le verrou, lui, n'est vérifié que dans le navigateur
 - Fermeture, rechargement, trois onglets, plantage (Chrome), prompt ouvert, sauvegarde abîmée : aucune perte sur la version finale
-- Défauts trouvés et corrigés : nom et téléphone dans l'URL si l'envoi précédait le chargement, liste périmée à la reprise sous WebKit, verrou gardé par une page quittée dans Chrome
+- Défauts trouvés et corrigés : nom et téléphone dans l'URL si l'envoi précédait le chargement, liste périmée à la reprise sous WebKit, verrou gardé par une page quittée dans Chrome, second clic d'un double clic déclenchant un autre bouton
+- Double clic : 48 essais à la souris et au tactile simulé, 40 échecs avant la correction, aucun après
 
 **Limites :**
 - Restriction temporaire à un onglet, jusqu'au backend : pas de comptoir et de labo côte à côte
 - WebKit : à la reprise, la liste peut rester périmée environ 0,1 s avant de se corriger seule
 - Recharger l'onglet actif pendant qu'un autre attend donne la main à l'autre
-- Double clic : le second clic peut toucher le bouton qui prend la place du premier
+- Double clic : correction vérifiée dans Chrome seulement ; un changement volontaire moins d'une demi-seconde après le précédent est ignoré
 - WebKit sous Windows n'est ni Safari ni un appareil Apple : iPhone, Mac, vrai téléphone et lecteur d'écran non testés
 
 **Reporté au design :**
