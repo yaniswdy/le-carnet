@@ -2,20 +2,13 @@ import { useState } from "react";
 import { rechercherCommandes } from "../lib/regles";
 import Commande from "./Commande";
 
-export default function ListeCommandes({ commandes, onChangerStatut }) {
+export default function ListeCommandes({ commandes, onDemanderStatut }) {
   const [recherche, setRecherche] = useState("");
-  const [confirmation, setConfirmation] = useState("");
   const commandesAffichees = rechercherCommandes(commandes, recherche);
-
-  function changerStatut(numero, statut, role, message) {
-    if (onChangerStatut(numero, statut, role, message)) {
-      setConfirmation(statut === "retiree" ? `La commande ${numero} a été remise au client` : "");
-    }
-  }
 
   return (
     <section>
-      <h3>Comptoir : commandes</h3>
+      <h3 tabIndex={-1}>Comptoir : commandes</h3>
       <div>
         <label htmlFor="recherche">Rechercher (numéro, nom ou téléphone) : </label>
         <input
@@ -26,7 +19,6 @@ export default function ListeCommandes({ commandes, onChangerStatut }) {
         />
       </div>
       {/* Toujours présent : un lecteur d'écran n'annonce que les changements d'une zone existante. */}
-      <p role="status">{confirmation}</p>
       <p role="status">
         {commandesAffichees.length === 0 &&
           (recherche.trim()
@@ -39,7 +31,7 @@ export default function ListeCommandes({ commandes, onChangerStatut }) {
             key={commande.numero}
             commande={commande}
             role="vendeur"
-            onChangerStatut={changerStatut}
+            onDemanderStatut={onDemanderStatut}
           />
         ))}
       </ul>

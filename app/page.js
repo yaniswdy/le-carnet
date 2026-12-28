@@ -1,14 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Annonce from "../components/Annonce";
 import Catalogue from "../components/Catalogue";
+import { FenetreAction, FenetreRemise } from "../components/Fenetre";
 import FormulaireCommande from "../components/FormulaireCommande";
+import { ignorerDoubleClic, relancerGarde } from "../components/garde";
+import Icone from "../components/Icone";
 import ListeCommandes from "../components/ListeCommandes";
 import VueLabo from "../components/VueLabo";
 import {
   appliquerChangementStatut,
   calculerTotal,
+  libellesStatuts,
   normaliserTelephone,
+  statutsPossibles,
   verifierChangementStatut,
 } from "../lib/regles";
 import { avertissementSauvegarde, CLE, enregistrer, relire, sessionVide } from "../lib/sauvegarde";
@@ -27,6 +33,9 @@ const titresAcces = {
   incompatible: "Navigateur non compatible",
 };
 
+// La vue masquée reste montée : ses commandes ne doivent pas recevoir le focus.
+const VUE_ACTIVE = ".vue > .vue:not([hidden])";
+
 // L'accès même à localStorage peut lever une exception : null est alors traité comme un échec.
 function ouvrirStockage() {
   try {
@@ -43,20 +52,10 @@ function Avertissement({ texte }) {
     <div role="status">
       {texte && (
         <div className="alerte-sauvegarde">
-          <svg
-            aria-hidden="true"
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
+          <Icone>
             <path d="M12 3 22 20H2Z" />
             <path d="M12 10v4M12 17v.2" />
-          </svg>
+          </Icone>
           <span>{texte}</span>
         </div>
       )}
@@ -72,7 +71,25 @@ export default function Page() {
   const sessionCourante = useRef(sessionVide);
   const { commandes } = session;
   const [vue, setVue] = useState("comptoir");
+  // Ici et non dans VueLabo, démontée à chaque passage au comptoir : le filtre choisi est conservé.
+  // jour null : filtre jamais touché, il suit le jour courant. "" : tous les jours.
+  const [filtreLabo, setFiltreLabo] = useState({ jour: null, categorie: "tout" });
+  // Au-dessus des deux vues : l'actualisation du labo n'efface pas un texte en cours de saisie.
+  const [fenetre, setFenetre] = useState(null);
+  const [annonce, setAnnonce] = useState(null);
+  // Où placer le focus au prochain affichage sans fenêtre : { origine, numero, titre }.
+  const retourFocus = useRef(null);
   const nombreAValider = commandes.filter((commande) => commande.statut === "recue").length;
+
+  // Le bouton d'origine disparaît après un changement : la carte de la commande prend alors le focus,
+  // ou à défaut le titre de sa rubrique.
+  useEffect(() => {
+    if (fenetre || !retourFocus.current) return;
+    const { origine, numero, titre } = retourFocus.current;
+    retourFocus.current = null;
+    const carte = document.querySelector(`${VUE_ACTIVE} [data-numero="${numero}"]`);
+    (origine?.isConnected ? origine : (carte ?? titre)).focus();
+  });
 
   function actualiser(nouvelleSession) {
     sessionCourante.current = nouvelleSession;
@@ -176,7 +193,8 @@ export default function Page() {
     setLignes([]);
   }
 
-  // Renvoie true si le changement a eu lieu.
+  // Renvoie { ok: true }, ou { ok: false, erreur, transitionPermise }. Si la transition est permise,
+  // l'erreur porte sur le message.
   function changerStatut(numero, statut, role, message) {
     const stockage = ouvrirStockage();
     const relue = relire(sessionCourante.current, stockage);
@@ -185,17 +203,66 @@ export default function Page() {
     const erreur = verifierChangementStatut(commande, statut, role, message);
     if (erreur) {
       actualiser(relue);
-      alert(erreur);
-      return false;
+      const transitionPermise = statutsPossibles(commande.statut, role).includes(statut);
+      return { ok: false, erreur, transitionPermise };
     }
     const modifiee = appliquerChangementStatut(commande, statut, role, message);
     const nouvelles = relue.commandes.map((c) => (c.numero === numero ? modifiee : c));
     actualiser(enregistrer({ ...relue, commandes: nouvelles }, stockage));
-    return true;
+    return { ok: true };
+  }
+
+  function annoncerStatut(numero, statut) {
+    const libelle = libellesStatuts[statut].toLowerCase();
+    const suite = statut === "confirmee" ? " au client" : "";
+    setAnnonce({ texte: `Commande ${numero} ${libelle}${suite}` });
+  }
+
+  // Clic sur une commande : ouvre une fenêtre ou change le statut tout de suite.
+  function demanderStatut(commande, statut, role, bouton) {
+    const { numero } = commande;
+    const titre = bouton.closest("section").querySelector("h3, h4");
+    retourFocus.current = { origine: bouton, numero, titre };
+    if (["acceptee", "refusee", "annulee"].includes(statut)) {
+      setFenetre({ commande, statut, role });
+      return;
+    }
+    const resultat = changerStatut(numero, statut, role);
+    // Même en cas d'erreur : la relecture a pu déplacer les boutons.
+    relancerGarde();
+    if (!resultat.ok) {
+      setAnnonce({ texte: resultat.erreur, erreur: true });
+    } else if (statut === "retiree") {
+      setFenetre({ commande, statut });
+    } else {
+      annoncerStatut(numero, statut);
+    }
+  }
+
+  function validerFenetre(message) {
+    const { commande, statut, role } = fenetre;
+    const resultat = changerStatut(commande.numero, statut, role, message);
+    if (resultat.ok) {
+      setFenetre(null);
+      annoncerStatut(commande.numero, statut);
+    }
+    return resultat;
+  }
+
+  function fermerAnnonce(detientFocus, focusPrecedent) {
+    if (detientFocus) {
+      const titre = document.querySelector(`${VUE_ACTIVE} h3`);
+      retourFocus.current = { origine: focusPrecedent, titre };
+    }
+    setAnnonce(null);
   }
 
   return (
-    <div className="lc app">
+    <div
+      className="lc app"
+      onMouseDownCapture={ignorerDoubleClic}
+      onClickCapture={ignorerDoubleClic}
+    >
       <header className="barre">
         <span className="marque">Le Carnet</span>
         {acces === "actif" && (
@@ -233,12 +300,17 @@ export default function Page() {
               onRetirer={retirerProduit}
               onEnregistrer={enregistrerCommande}
             />
-            <ListeCommandes commandes={commandes} onChangerStatut={changerStatut} />
+            <ListeCommandes commandes={commandes} onDemanderStatut={demanderStatut} />
           </div>
           {/* Monté à l'ouverture : le jour par défaut est ainsi calculé dans le navigateur. */}
           {vue === "labo" && (
             <div className="vue">
-              <VueLabo commandes={commandes} onChangerStatut={changerStatut} />
+              <VueLabo
+                commandes={commandes}
+                filtre={filtreLabo}
+                onFiltrer={setFiltreLabo}
+                onDemanderStatut={demanderStatut}
+              />
             </div>
           )}
         </main>
@@ -250,6 +322,19 @@ export default function Page() {
           </div>
         </main>
       )}
+      <Annonce annonce={annonce} onFermer={fermerAnnonce} />
+      {acces === "actif" &&
+        fenetre &&
+        (fenetre.statut === "retiree" ? (
+          <FenetreRemise commande={fenetre.commande} onFermer={() => setFenetre(null)} />
+        ) : (
+          <FenetreAction
+            commande={fenetre.commande}
+            statut={fenetre.statut}
+            onValider={validerFenetre}
+            onFermer={() => setFenetre(null)}
+          />
+        ))}
     </div>
   );
 }
