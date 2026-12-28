@@ -1,0 +1,39 @@
+/* À charger après les quatre fichiers de design-system/css. */
+body {
+  margin: 0;
+}
+/* 100vh est trop haut sur mobile quand la barre du navigateur est visible. */
+.app {
+  height: 100dvh;
+}
+/* Enveloppe d'une vue masquée sans être démontée. */
+.vue {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Sans cette règle, display: flex l'emporte sur l'attribut hidden. */
+.vue[hidden] {
+  display: none;
+}
+dialog.fenetre {
+  width: calc(100% - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+}
+/* Le navigateur impose sinon du noir pur. .remise a sa propre couleur. */
+dialog.fenetre:not(.remise) {
+  color: var(--chocolat);
+}
+dialog.fenetre::backdrop {
+  background: rgb(39 24 14 / 0.62);
+}
+/* Provisoire, jusqu'aux lots 3 à 5 : les vues pas encore redessinées défilent d'un bloc. */
+.vue > .vue {
+  overflow: auto;
+  padding: var(--espace-4);
+}

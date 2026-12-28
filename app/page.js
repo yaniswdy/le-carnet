@@ -22,6 +22,11 @@ const messagesAcces = {
   actif: null,
 };
 
+const titresAcces = {
+  occupe: "Application déjà ouverte",
+  incompatible: "Navigateur non compatible",
+};
+
 // L'accès même à localStorage peut lever une exception : null est alors traité comme un échec.
 function ouvrirStockage() {
   try {
@@ -29,6 +34,34 @@ function ouvrirStockage() {
   } catch {
     return null;
   }
+}
+
+// La zone reste montée, même vide : un lecteur d'écran n'annonce que les changements d'une zone
+// existante.
+function Avertissement({ texte }) {
+  return (
+    <div role="status">
+      {texte && (
+        <div className="alerte-sauvegarde">
+          <svg
+            aria-hidden="true"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 3 22 20H2Z" />
+            <path d="M12 10v4M12 17v.2" />
+          </svg>
+          <span>{texte}</span>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function Page() {
@@ -162,22 +195,37 @@ export default function Page() {
   }
 
   return (
-    <main>
-      <p>Démonstration : n'entrez pas de vraies données clients.</p>
-      {/* Toujours présentes : un lecteur d'écran n'annonce que les changements d'une zone existante. */}
-      <p role="status">{messagesAcces[acces]}</p>
-      <p role="status">{session.incident}</p>
-      <p role="status">{avertissementSauvegarde(session)}</p>
-      {acces === "actif" && (
-        <>
-          <button aria-pressed={vue === "comptoir"} onClick={() => setVue("comptoir")}>
-            Comptoir
-          </button>
-          <button aria-pressed={vue === "labo"} onClick={() => setVue("labo")}>
-            Labo ({nombreAValider} à valider)
-          </button>
+    <div className="lc app">
+      <header className="barre">
+        <span className="marque">Le Carnet</span>
+        {acces === "actif" && (
+          <nav className="postes" aria-label="Interface">
+            <button
+              className="poste"
+              aria-pressed={vue === "comptoir"}
+              onClick={() => setVue("comptoir")}
+            >
+              Comptoir
+            </button>
+            <button className="poste" aria-pressed={vue === "labo"} onClick={() => setVue("labo")}>
+              Labo{" "}
+              {nombreAValider > 0 && (
+                <>
+                  <span className="pastille">{nombreAValider}</span>
+                  <span className="sr"> à valider</span>
+                </>
+              )}
+            </button>
+          </nav>
+        )}
+        <span className="demo">Démonstration : n'entrez pas de vraies données clients</span>
+      </header>
+      <Avertissement texte={session.incident} />
+      <Avertissement texte={avertissementSauvegarde(session)} />
+      {acces === "actif" ? (
+        <main className="vue">
           {/* Masqué et non démonté : la saisie en cours est conservée pendant le passage au labo. */}
-          <div hidden={vue !== "comptoir"}>
+          <div className="vue" hidden={vue !== "comptoir"}>
             <Catalogue onAjouter={ajouterProduit} />
             <FormulaireCommande
               lignes={lignes}
@@ -188,9 +236,20 @@ export default function Page() {
             <ListeCommandes commandes={commandes} onChangerStatut={changerStatut} />
           </div>
           {/* Monté à l'ouverture : le jour par défaut est ainsi calculé dans le navigateur. */}
-          {vue === "labo" && <VueLabo commandes={commandes} onChangerStatut={changerStatut} />}
-        </>
+          {vue === "labo" && (
+            <div className="vue">
+              <VueLabo commandes={commandes} onChangerStatut={changerStatut} />
+            </div>
+          )}
+        </main>
+      ) : (
+        <main className="acces">
+          <div className="vide" role="status">
+            {titresAcces[acces] && <strong>{titresAcces[acces]}</strong>}
+            <span>{messagesAcces[acces]}</span>
+          </div>
+        </main>
       )}
-    </main>
+    </div>
   );
 }

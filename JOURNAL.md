@@ -275,3 +275,33 @@
 **En mes mots :** (pourquoi un verrou à chaque écriture ne suffisait-il pas ?)
 
 **Prochaine étape :** étape 6 – design, puis publication sur Vercel
+
+## 28/12/2026 – Roadmap 6, lot 1 : socle du design « Le Carnet »
+
+**Fait :**
+- Styles et polices du design intégrés dans styles/, avec les licences des polices
+- En-tête : nom, boutons Comptoir et Labo, pastille du nombre de commandes à valider, mention « Démonstration » sur tous les écrans
+- Écrans d'accès : ouverture, application déjà ouverte, navigateur incompatible
+- Bandeaux pour l'incident et pour la sauvegarde, visibles ensemble si besoin
+- V2 redéfinie dans docs/roadmap.md : gestion interne, sans espace client ni commande en ligne
+
+**Choix techniques :**
+- Couleurs, espaces et polices dans des variables CSS → un seul endroit à modifier
+- @container plutôt que @media → la mise en page dépend de la largeur de l'appli, pas de celle de l'écran
+- Polices hébergées dans le projet → aucun appel à un service extérieur ; next/font écarté, car inutile ici
+- Zones role="status" toujours présentes, même vides → un lecteur d'écran annonce le texte qui y arrive
+- Règles, sauvegarde et composants des vues non modifiés → ce lot ne change que la présentation
+
+**Tests :**
+- Vitest : les 438 tests existants passent, aucun ajouté car aucune règle ne change
+- Navigateur (Chromium) : parcours complet, refus, annulation, second onglet, trois avertissements, clavier
+- Commandes enregistrées avant ce lot : numéros et prix d'origine conservés, dans les huit statuts
+- De 1440 à 390 px : pas de défilement horizontal
+
+**Limites :**
+- Catalogue, formulaire et listes gardent leur disposition brute jusqu'aux lots 3 à 5
+- À revoir au lot 6 : deux barres de défilement sous 560 px de haut, icône de l'onglet, Firefox, Safari, vrai téléphone, lecteur d'écran, zoom à 200 %, contrastes, retour arrière du navigateur
+
+**En mes mots :** (pourquoi une zone d'annonce doit-elle exister avant son texte ?)
+
+**Prochaine étape :** lot 2 – fenêtres, focus et annonces
