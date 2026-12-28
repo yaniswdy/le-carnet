@@ -32,6 +32,12 @@ Cahier des charges : docs/cahier-des-charges.pdf (la roadmap ci-dessous est prio
 - Commande à payer : « Encaisser et remettre » la passe en Payée et Retirée. Pas de vrai système de paiement.
 - Reporté : plafond du matin, modification d'une commande existante.
 
+## Restriction temporaire (jusqu'au backend)
+- Un seul onglet actif par navigateur, grâce à un verrou Web Locks dans app/page.js : localStorage peut être lu périmé quand deux onglets écrivent, ce qui perdait des commandes.
+- Un onglet en attente n'affiche qu'un message et ne modifie rien. Il relit la sauvegarde avant d'autoriser les actions.
+- Sans Web Locks : message d'incompatibilité, aucune action possible.
+- Ne pas remettre deux onglets actifs avant que la base de données gère les modifications simultanées.
+
 ## Roadmap (objectif : 5 janvier 2027)
 1. Passer l'appli JS actuelle sous Next.js, règles métier dans regles.js
 2. Vue comptoir : catalogue, saisie, statuts, recherche
