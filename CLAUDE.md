@@ -2,7 +2,8 @@
 
 ## Contexte
 Appli web de prise de commandes pour une boulangerie, projet principal de mon CV pour une alternance en L3 MIAGE. C'est une simulation : je tranche les règles métier.
-Cahier des charges : docs/cahier-des-charges.pdf (la roadmap ci-dessous est prioritaire).
+Réservée aux employés : ni espace client, ni commande en ligne, ni site marchand.
+Cahier des charges : docs/cahier-des-charges.pdf (docs/roadmap.md est prioritaire, sa V2 remplace celle du PDF).
 
 ## Façon de travailler
 - Tu écris le code. Je décide, je teste et je valide.
@@ -44,6 +45,6 @@ Cahier des charges : docs/cahier-des-charges.pdf (la roadmap ci-dessous est prio
 3. Vue labo : accepter, refuser, en préparation, prête
 4. Sauvegarde localStorage
 5. Tests Vitest et déploiement Vercel
-6. Design
+6. Design « Le Carnet », en six lots (docs/roadmap.md)
 7. README
-Ensuite : serveur, PostgreSQL + Prisma, TypeScript.
+Ensuite : V2, gestion interne et full-stack, détaillée dans docs/roadmap.md. Ne rien en coder avant accord.
