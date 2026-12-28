@@ -10,6 +10,11 @@ const libellesActions = {
   annulee: "Annuler",
 };
 
+// Après un changement, un autre bouton peut prendre la même place : le second clic d'un double clic
+// ne doit pas le déclencher. Commun à toutes les commandes, car ce peut être celui de la suivante.
+const DELAI_DOUBLE_CLIC_MS = 500;
+let dernierChangement = -Infinity;
+
 function libelleAction(commande, statut) {
   if (statut === "retiree" && commande.reglement === "a-payer") {
     return "Encaisser et remettre";
@@ -20,7 +25,8 @@ function libelleAction(commande, statut) {
 export default function Commande({ commande, role, enRetard, onChangerStatut }) {
   const { numero } = commande;
 
-  function demanderChangement(statut) {
+  function demanderChangement(statut, heureClic) {
+    if (heureClic - dernierChangement < DELAI_DOUBLE_CLIC_MS) return;
     let message;
     if (statut === "acceptee" || statut === "refusee") {
       message = prompt(
@@ -34,6 +40,7 @@ export default function Commande({ commande, role, enRetard, onChangerStatut }) 
       return;
     }
     onChangerStatut(numero, statut, role, message);
+    dernierChangement = performance.now();
   }
 
   return (
@@ -55,7 +62,7 @@ export default function Commande({ commande, role, enRetard, onChangerStatut }) 
         <button
           key={statut}
           aria-label={`${libelleAction(commande, statut)} la commande ${numero}`}
-          onClick={() => demanderChangement(statut)}
+          onClick={({ timeStamp }) => demanderChangement(statut, timeStamp)}
         >
           {libelleAction(commande, statut)}
         </button>
