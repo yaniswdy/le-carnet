@@ -79,22 +79,24 @@ export default function Page() {
   // Ici et non dans VueLabo, démontée à chaque passage au comptoir : le filtre choisi est conservé.
   // jour null : filtre jamais touché, il suit le jour courant. "" : tous les jours.
   const [filtreLabo, setFiltreLabo] = useState({ jour: null, categorie: "tout" });
+  // Numéro de la commande affichée en détail au comptoir.
+  const [choisie, setChoisie] = useState(null);
   // Au-dessus des deux vues : l'actualisation du labo n'efface pas un texte en cours de saisie.
   const [fenetre, setFenetre] = useState(null);
   const [annonce, setAnnonce] = useState(null);
-  // Où placer le focus au prochain affichage sans fenêtre : { origine, numero, titre }.
+  // Où placer le focus au prochain affichage sans fenêtre : { origine, numero, titre, preventScroll }.
   const retourFocus = useRef(null);
   const nombreAValider = commandes.filter((commande) => commande.statut === "recue").length;
   const nombreAConfirmer = commandes.filter((commande) => commande.statut === "acceptee").length;
 
-  // Le bouton d'origine disparaît après un changement : la carte de la commande prend alors le focus,
-  // ou à défaut le titre de sa rubrique.
+  // Le bouton d'origine disparaît après un changement : la carte de la commande (labo) ou son
+  // détail (comptoir) prend alors le focus, ou à défaut le titre de sa rubrique ou la liste.
   useEffect(() => {
     if (fenetre || !retourFocus.current) return;
-    const { origine, numero, titre } = retourFocus.current;
+    const { origine, numero, titre, preventScroll } = retourFocus.current;
     retourFocus.current = null;
     const carte = premierVisible(`[data-numero="${numero}"]`);
-    [origine, carte, titre].find(estVisible)?.focus();
+    [origine, carte, titre].find(estVisible)?.focus({ preventScroll });
   });
 
   function actualiser(nouvelleSession) {
@@ -208,7 +210,10 @@ export default function Page() {
   // Clic sur une commande : ouvre une fenêtre ou change le statut tout de suite.
   function demanderStatut(commande, statut, role, bouton) {
     const { numero } = commande;
-    const titre = bouton.closest("section").querySelector("h3, h4");
+    const titre =
+      role === "vendeur"
+        ? document.querySelector(".liste")
+        : bouton.closest("section").querySelector("h3, h4");
     retourFocus.current = { origine: bouton, numero, titre };
     if (["acceptee", "refusee", "annulee"].includes(statut)) {
       setFenetre({ commande, statut, role });
@@ -220,6 +225,7 @@ export default function Page() {
     if (!resultat.ok) {
       setAnnonce({ texte: resultat.erreur, erreur: true });
     } else if (statut === "retiree") {
+      setChoisie(null);
       setFenetre({ commande, statut });
     } else {
       annoncerStatut(numero, statut);
@@ -230,15 +236,24 @@ export default function Page() {
     const { commande, statut, role } = fenetre;
     const resultat = changerStatut(commande.numero, statut, role, message);
     if (resultat.ok) {
+      if (statut === "annulee") setChoisie(null);
       setFenetre(null);
       annoncerStatut(commande.numero, statut);
     }
     return resultat;
   }
 
+  function fermerDetail() {
+    // preventScroll : après une confirmation, le rang a changé de groupe. La liste reste où elle était.
+    const rang = document.getElementById(`rang-${choisie}`);
+    retourFocus.current = { origine: rang, preventScroll: true };
+    setChoisie(null);
+    relancerGarde();
+  }
+
   function fermerAnnonce(detientFocus, focusPrecedent) {
     if (detientFocus) {
-      const titre = premierVisible(".catalogue, .fermer-carnet, .vue h3");
+      const titre = premierVisible(".catalogue, .fermer-carnet, .liste, .retour, .vue h3");
       retourFocus.current = { origine: focusPrecedent, titre };
     }
     setAnnonce(null);
@@ -310,8 +325,14 @@ export default function Page() {
                 }}
               />
             </div>
-            <div className="vue vue-brute" hidden={onglet !== "suivi"}>
-              <ListeCommandes commandes={commandes} onDemanderStatut={demanderStatut} />
+            <div className="vue" hidden={onglet !== "suivi"}>
+              <ListeCommandes
+                commandes={commandes}
+                choisie={choisie}
+                onChoisir={setChoisie}
+                onFermerDetail={fermerDetail}
+                onDemanderStatut={demanderStatut}
+              />
             </div>
           </div>
           {/* Monté à l'ouverture : le jour par défaut est ainsi calculé dans le navigateur. */}

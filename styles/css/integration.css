@@ -17,22 +17,29 @@ body {
 .vue[hidden] {
   display: none;
 }
-/* Sur mobile, le panneau de commande couvre l'écran, sauf la mention « Démonstration » et les alertes de
-   sauvegarde. Ce qu'il remplace sort du parcours au clavier. visibility et non display : le catalogue
-   garde sa position de défilement. */
+/* Sur mobile, le panneau de commande et le détail couvrent l'écran, sauf la mention « Démonstration » et
+   les alertes de sauvegarde. Ce qu'ils remplacent sort du parcours au clavier. visibility et non
+   display : le catalogue et la liste gardent leur position de défilement. */
 @container app (max-width: 640px) {
-  .vente {
+  .vente,
+  .suivi {
     position: relative;
   }
-  .app:has(.carnet.ouvert):not(:has([hidden] .carnet)) {
+  .app:has(.carnet.ouvert):not(:has([hidden] .carnet)),
+  .app:has(.detail.ouvert):not(:has([hidden] .detail)) {
     .marque,
     .postes,
     .sous-barre {
       display: none;
     }
     .catalogue,
-    .rappel {
+    .rappel,
+    .liste {
       visibility: hidden;
+    }
+    /* La liste, agrandie par les barres masquées, ne doit pas remonter si elle était en bas. */
+    .liste-corps {
+      padding-bottom: 100%;
     }
     .barre {
       padding-bottom: 0;
@@ -41,6 +48,25 @@ body {
       margin-bottom: 0;
     }
   }
+}
+/* Un rang qui reçoit le focus n'est pas caché par le titre collant de son groupe. */
+.rang {
+  scroll-margin-top: 38px;
+}
+/* Un message du labo peut contenir des retours à la ligne ou un mot très long. */
+.detail .message {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* Un nom long passe à la ligne ; l'heure reste à droite. */
+.detail-tete {
+  flex-wrap: nowrap;
+}
+.detail-tete > :last-child {
+  flex: none;
+}
+.detail > .vide {
+  flex: 1;
 }
 dialog.fenetre {
   width: calc(100% - 32px);
@@ -62,7 +88,7 @@ dialog.fenetre:not(.remise) {
 dialog.fenetre::backdrop {
   background: rgb(39 24 14 / 0.62);
 }
-/* Provisoire, jusqu'aux lots 4 et 5 : les vues pas encore redessinées défilent d'un bloc. */
+/* Provisoire, jusqu'au lot 5 : la vue labo, pas encore redessinée, défile d'un bloc. */
 .vue-brute {
   overflow: auto;
   padding: var(--espace-4);

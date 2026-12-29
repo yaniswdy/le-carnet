@@ -33,11 +33,10 @@ function Fenetre({ classe = "", onFermer, children }) {
   );
 }
 
-function Fanion({ commande }) {
+export function Fanion({ commande }) {
   return (
     <span className={`fanion s-${commande.statut}`}>
-      <b>{commande.numero}</b>
-      <span>{libellesStatuts[commande.statut]}</span>
+      <b>{commande.numero}</b> <span>{libellesStatuts[commande.statut]}</span>
     </span>
   );
 }
