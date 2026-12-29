@@ -372,3 +372,40 @@
 **En mes mots :** (pourquoi le catalogue et l'enregistrement utilisent-ils la même fonction de disponibilité ?)
 
 **Prochaine étape :** lot 4 – liste et détail des commandes
+
+## 29/12/2026 – Roadmap 6, lot 4 : liste et détail des commandes
+
+**Fait :**
+- Liste groupée : prêtes à remettre, à confirmer au client, refusées, en cours au laboratoire
+- Recherche avec un seul groupe « Résultats » et un bouton pour effacer
+- Détail : client, téléphone cliquable, produits avec leur prix, remarque, consigne, message du labo, total
+- « Encaisser 23,00 € et remettre » et « Confirmer au client » en bas, « Annuler la commande » en haut
+- Sur mobile, détail en plein écran avec la mention « Démonstration » toujours visible
+
+**Règles d'affichage tranchées :**
+- Après une remise ou une annulation, le détail se ferme et rien d'autre n'est sélectionné
+- Après une confirmation, il reste ouvert avec le nouveau statut
+- Si la commande ne correspond plus à la recherche, il se ferme et ne réapparaît pas
+
+**Choix techniques :**
+- Seul le numéro de la commande choisie est mémorisé → le détail vient toujours de la liste à jour, jamais d'une copie périmée
+- Prix lus dans la commande et non dans le catalogue → une ancienne commande garde son montant
+- Boutons tirés de statutsPossibles → aucune règle recopiée dans l'affichage
+- L'heure est relue chaque minute → « Demain » devient « Aujourd'hui » après minuit sans attendre un clic
+
+**Tests :**
+- Vitest : 588 tests, dont 32 nouveaux sur les groupes, le téléphone et le règlement
+- Navigateur (Edge) : 181 commandes, dont certaines de 30 à 50 produits, à quatre tailles d'écran
+- 1 343 doubles clics à la souris et au tactile simulé, encaissement et remise compris : aucun échec
+- Défauts trouvés et corrigés : date périmée après minuit, liste qui sautait après une confirmation sur mobile, heure mal placée quand le nom est long
+
+**Limites (à revoir au lot 6) :**
+- Au clavier sur grand écran, il faut passer par toutes les commandes suivantes avant d'atteindre le détail
+- Un changement d'orientation avec un détail ouvert peut faire perdre le focus
+- Vers 641 px de large, l'annonce de confirmation masque le total pendant 5 secondes
+- Léger débordement à 320 px de large, bouton du bas hors de l'écran sous 560 px de haut (déjà présents avant ce lot)
+- Non testés : Firefox, Safari, vrai téléphone, lecteur d'écran, lien d'appel
+
+**En mes mots :** (pourquoi mémoriser le numéro de la commande choisie plutôt que la commande elle-même ?)
+
+**Prochaine étape :** lot 5 – laboratoire

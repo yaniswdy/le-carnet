@@ -24,7 +24,14 @@ Objectif : 5 janvier 2027. Étapes suivies dans `CLAUDE.md`. L'étape 6, le desi
 - Retour à la page par les boutons précédent et suivant du navigateur
 - Choix d'une date dans le calendrier déroulant, à la souris et au doigt
 - Fenêtres : lecture de l'annonce après leur fermeture, retour Android, clavier virtuel ouvert
-- Écran de moins de 560 px de haut (téléphone en paysage, zoom à 200 %) : barre « Voir la commande » visible
+- Écran de moins de 560 px de haut (téléphone en paysage, zoom à 200 %) : barre « Voir la commande » et boutons du bas du détail visibles
+- Écran de 320 px de large : en-tête et onglets sans débordement
+- Clavier, sur grand écran : atteindre le détail d'une commande sans traverser toute la liste
+- Changement d'orientation ou de largeur avec un détail ouvert : focus conservé
+- Annonce qui masque le total du détail pendant 5 secondes, vers 641 px de large
+- Lien d'appel du téléphone sur un vrai appareil
+- Après minuit, produit dont la saison vient de finir encore cliquable jusqu'à la prochaine action
+- Messages des règles : nom interne affiché (« ecrin caramel ») au lieu du libellé
 
 Décisions prises pour ces lots :
 
