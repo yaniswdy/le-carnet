@@ -24,6 +24,7 @@ Objectif : 5 janvier 2027. Étapes suivies dans `CLAUDE.md`. L'étape 6, le desi
 - Retour à la page par les boutons précédent et suivant du navigateur
 - Choix d'une date dans le calendrier déroulant, à la souris et au doigt
 - Fenêtres : lecture de l'annonce après leur fermeture, retour Android, clavier virtuel ouvert
+- Écran de moins de 560 px de haut (téléphone en paysage, zoom à 200 %) : barre « Voir la commande » visible
 
 Décisions prises pour ces lots :
 

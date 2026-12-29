@@ -338,3 +338,37 @@
 **En mes mots :** (pourquoi le filtre du labo se perdait-il en passant par le comptoir ?)
 
 **Prochaine étape :** lot 3 – nouvelle commande au comptoir
+
+## 29/12/2026 – Roadmap 6, lot 3 : nouvelle commande au comptoir
+
+**Fait :**
+- Onglets « Nouvelle commande » et « Commandes », avec le nombre de commandes à confirmer au client
+- Catalogue en tuiles : prix, quantité au panier, disponibilité ; produits grisés selon la date de retrait
+- Recherche de produits sans tenir compte des accents, des majuscules ni de l'ordre des mots
+- Panier et formulaire côte à côte, en deux volets sur tablette, en plein écran sur mobile
+- Erreurs sous les champs, ouverture du bon volet et focus sur le premier champ à corriger
+- Mention « Démonstration » et alertes de sauvegarde visibles aussi pendant la saisie sur mobile
+
+**Choix techniques :**
+- libelle ajouté aux produits, nom inchangé → les commandes déjà enregistrées restent valables
+- Une seule fonction de disponibilité pour les tuiles et l'enregistrement → ils ne peuvent pas se contredire
+- Quantités calculées à partir de l'état courant → des clics rapides comptent tous
+- « Saison terminée » affiché même sans date → un produit qu'aucune date ne permet ne reste pas cliquable
+- La garde n'ignore plus que le second clic fait au même endroit (moins de 40 px, moins de 500 ms) → une action voulue ailleurs compte
+- Entrée dans une quantité n'enregistre pas la commande
+
+**Tests :**
+- Vitest : 556 tests, dont 91 nouveaux sur la recherche, les disponibilités et les bornes de saison
+- Règles comparées à l'ancienne version sur 300 000 cas tirés au hasard : aucune différence
+- Navigateur (Edge) : quatre tailles d'écran, 180 produits fictifs dans une copie hors du dépôt
+- Défauts trouvés et corrigés : un double clic sur « Retirer » enlevait deux lignes, la garde ignorait les clics sur les tuiles après un enregistrement
+
+**Limites :**
+- Les messages des règles affichent le nom interne (« ecrin caramel »)
+- Après minuit, un produit dont la saison vient de finir reste cliquable jusqu'à la prochaine action ; l'enregistrement est bloqué
+- Sous 560 px de haut, la page entière défile et la barre « Voir la commande » peut sortir de l'écran
+- Non testés : calendrier déroulant, Firefox, Safari, vrai téléphone, lecteur d'écran (lot 6)
+
+**En mes mots :** (pourquoi le catalogue et l'enregistrement utilisent-ils la même fonction de disponibilité ?)
+
+**Prochaine étape :** lot 4 – liste et détail des commandes

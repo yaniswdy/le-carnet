@@ -17,6 +17,31 @@ body {
 .vue[hidden] {
   display: none;
 }
+/* Sur mobile, le panneau de commande couvre l'écran, sauf la mention « Démonstration » et les alertes de
+   sauvegarde. Ce qu'il remplace sort du parcours au clavier. visibility et non display : le catalogue
+   garde sa position de défilement. */
+@container app (max-width: 640px) {
+  .vente {
+    position: relative;
+  }
+  .app:has(.carnet.ouvert):not(:has([hidden] .carnet)) {
+    .marque,
+    .postes,
+    .sous-barre {
+      display: none;
+    }
+    .catalogue,
+    .rappel {
+      visibility: hidden;
+    }
+    .barre {
+      padding-bottom: 0;
+    }
+    .demo {
+      margin-bottom: 0;
+    }
+  }
+}
 dialog.fenetre {
   width: calc(100% - 32px);
   max-height: calc(100dvh - 32px);
@@ -37,8 +62,8 @@ dialog.fenetre:not(.remise) {
 dialog.fenetre::backdrop {
   background: rgb(39 24 14 / 0.62);
 }
-/* Provisoire, jusqu'aux lots 3 à 5 : les vues pas encore redessinées défilent d'un bloc. */
-.vue > .vue {
+/* Provisoire, jusqu'aux lots 4 et 5 : les vues pas encore redessinées défilent d'un bloc. */
+.vue-brute {
   overflow: auto;
   padding: var(--espace-4);
 }

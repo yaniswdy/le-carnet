@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Annonce from "../components/Annonce";
-import Catalogue from "../components/Catalogue";
 import { FenetreAction, FenetreRemise } from "../components/Fenetre";
-import FormulaireCommande from "../components/FormulaireCommande";
 import { ignorerDoubleClic, relancerGarde } from "../components/garde";
 import Icone from "../components/Icone";
 import ListeCommandes from "../components/ListeCommandes";
+import NouvelleCommande from "../components/NouvelleCommande";
 import VueLabo from "../components/VueLabo";
 import {
   appliquerChangementStatut,
@@ -33,8 +32,14 @@ const titresAcces = {
   incompatible: "Navigateur non compatible",
 };
 
-// La vue masquée reste montée : ses commandes ne doivent pas recevoir le focus.
-const VUE_ACTIVE = ".vue > .vue:not([hidden])";
+// Les vues et les onglets masqués restent montés : leurs éléments ne doivent pas recevoir le focus.
+function estVisible(element) {
+  return element?.getClientRects().length > 0 && getComputedStyle(element).visibility === "visible";
+}
+
+function premierVisible(selecteur) {
+  return [...document.querySelectorAll(selecteur)].find(estVisible);
+}
 
 // L'accès même à localStorage peut lever une exception : null est alors traité comme un échec.
 function ouvrirStockage() {
@@ -65,12 +70,12 @@ function Avertissement({ texte }) {
 
 export default function Page() {
   const [acces, setAcces] = useState("attente");
-  const [lignes, setLignes] = useState([]);
   const [session, setSession] = useState(sessionVide);
   // Toujours à jour, même pour une action lancée avant le dernier affichage.
   const sessionCourante = useRef(sessionVide);
   const { commandes } = session;
   const [vue, setVue] = useState("comptoir");
+  const [onglet, setOnglet] = useState("saisie");
   // Ici et non dans VueLabo, démontée à chaque passage au comptoir : le filtre choisi est conservé.
   // jour null : filtre jamais touché, il suit le jour courant. "" : tous les jours.
   const [filtreLabo, setFiltreLabo] = useState({ jour: null, categorie: "tout" });
@@ -80,6 +85,7 @@ export default function Page() {
   // Où placer le focus au prochain affichage sans fenêtre : { origine, numero, titre }.
   const retourFocus = useRef(null);
   const nombreAValider = commandes.filter((commande) => commande.statut === "recue").length;
+  const nombreAConfirmer = commandes.filter((commande) => commande.statut === "acceptee").length;
 
   // Le bouton d'origine disparaît après un changement : la carte de la commande prend alors le focus,
   // ou à défaut le titre de sa rubrique.
@@ -87,8 +93,8 @@ export default function Page() {
     if (fenetre || !retourFocus.current) return;
     const { origine, numero, titre } = retourFocus.current;
     retourFocus.current = null;
-    const carte = document.querySelector(`${VUE_ACTIVE} [data-numero="${numero}"]`);
-    (origine?.isConnected ? origine : (carte ?? titre)).focus();
+    const carte = premierVisible(`[data-numero="${numero}"]`);
+    [origine, carte, titre].find(estVisible)?.focus();
   });
 
   function actualiser(nouvelleSession) {
@@ -151,27 +157,8 @@ export default function Page() {
     };
   }, []);
 
-  function ajouterProduit(produit) {
-    const dejaPresente = lignes.find((ligne) => ligne.nomProduit === produit.nom);
-    if (dejaPresente) {
-      // Number : la quantité vaut "" quand le champ est vide.
-      modifierQuantite(produit.nom, Number(dejaPresente.quantite) + 1);
-    } else {
-      setLignes([...lignes, { nomProduit: produit.nom, quantite: 1, prixUnitaire: produit.prix }]);
-    }
-  }
-
-  function modifierQuantite(nomProduit, quantite) {
-    setLignes(
-      lignes.map((ligne) => (ligne.nomProduit === nomProduit ? { ...ligne, quantite } : ligne)),
-    );
-  }
-
-  function retirerProduit(nomProduit) {
-    setLignes(lignes.filter((ligne) => ligne.nomProduit !== nomProduit));
-  }
-
-  function enregistrerCommande(infos) {
+  // Renvoie le numéro attribué.
+  function enregistrerCommande(infos, lignes) {
     const stockage = ouvrirStockage();
     const relue = relire(sessionCourante.current, stockage);
     const commande = {
@@ -190,7 +177,7 @@ export default function Page() {
       prochainNumero: relue.prochainNumero + 1,
     };
     actualiser(enregistrer(modifiee, stockage));
-    setLignes([]);
+    return commande.numero;
   }
 
   // Renvoie { ok: true }, ou { ok: false, erreur, transitionPermise }. Si la transition est permise,
@@ -251,7 +238,7 @@ export default function Page() {
 
   function fermerAnnonce(detientFocus, focusPrecedent) {
     if (detientFocus) {
-      const titre = document.querySelector(`${VUE_ACTIVE} h3`);
+      const titre = premierVisible(".catalogue, .fermer-carnet, .vue h3");
       retourFocus.current = { origine: focusPrecedent, titre };
     }
     setAnnonce(null);
@@ -293,18 +280,43 @@ export default function Page() {
         <main className="vue">
           {/* Masqué et non démonté : la saisie en cours est conservée pendant le passage au labo. */}
           <div className="vue" hidden={vue !== "comptoir"}>
-            <Catalogue onAjouter={ajouterProduit} />
-            <FormulaireCommande
-              lignes={lignes}
-              onModifierQuantite={modifierQuantite}
-              onRetirer={retirerProduit}
-              onEnregistrer={enregistrerCommande}
-            />
-            <ListeCommandes commandes={commandes} onDemanderStatut={demanderStatut} />
+            <nav className="sous-barre" aria-label="Comptoir">
+              <button
+                className="onglet"
+                aria-pressed={onglet === "saisie"}
+                onClick={() => setOnglet("saisie")}
+              >
+                Nouvelle commande
+              </button>
+              <button
+                className="onglet"
+                aria-pressed={onglet === "suivi"}
+                onClick={() => setOnglet("suivi")}
+              >
+                Commandes{" "}
+                {nombreAConfirmer > 0 && (
+                  <>
+                    <span className="pastille pastille-rep">{nombreAConfirmer}</span>
+                    <span className="sr"> à confirmer au client</span>
+                  </>
+                )}
+              </button>
+            </nav>
+            <div className="vue" hidden={onglet !== "saisie"}>
+              <NouvelleCommande
+                onEnregistrer={(infos, lignes) => {
+                  const numero = enregistrerCommande(infos, lignes);
+                  setAnnonce({ texte: `La commande ${numero} a été ajoutée` });
+                }}
+              />
+            </div>
+            <div className="vue vue-brute" hidden={onglet !== "suivi"}>
+              <ListeCommandes commandes={commandes} onDemanderStatut={demanderStatut} />
+            </div>
           </div>
           {/* Monté à l'ouverture : le jour par défaut est ainsi calculé dans le navigateur. */}
           {vue === "labo" && (
-            <div className="vue">
+            <div className="vue vue-brute">
               <VueLabo
                 commandes={commandes}
                 filtre={filtreLabo}
