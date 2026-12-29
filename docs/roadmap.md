@@ -32,6 +32,12 @@ Objectif : 5 janvier 2027. Étapes suivies dans `CLAUDE.md`. L'étape 6, le desi
 - Lien d'appel du téléphone sur un vrai appareil
 - Après minuit, produit dont la saison vient de finir encore cliquable jusqu'à la prochaine action
 - Messages des règles : nom interne affiché (« ecrin caramel ») au lieu du libellé
+- Labo, changement d'orientation ou de largeur : focus conservé
+- Labo, « Tout afficher » qui disparaît pendant une actualisation : focus conservé
+- Labo sur un téléphone en paysage : en-tête trop haut, presque aucun bon visible
+- Labo, bon déplié replié après un passage au comptoir
+- Labo, retard qui apparaît dans les onglets : liste décalée de 7 px
+- Labo, clic volontaire juste après un défilement et une actualisation : ignoré, avec un message
 
 Décisions prises pour ces lots :
 

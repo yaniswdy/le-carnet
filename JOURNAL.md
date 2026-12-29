@@ -409,3 +409,47 @@
 **En mes mots :** (pourquoi mémoriser le numéro de la commande choisie plutôt que la commande elle-même ?)
 
 **Prochaine étape :** lot 5 – laboratoire
+
+## 29/12/2026 – Roadmap 6, lot 5 : laboratoire
+
+**Fait :**
+- Quatre colonnes : à valider, en attente de confirmation, à préparer, prêtes ; quatre onglets sous 1000 px de large
+- Bon de commande : statut, retard, heure, client, produits, remarque et message ; ni montant, ni règlement, ni téléphone
+- « Refuser » en haut du bon, loin de l'action qui fait avancer la commande
+- Filtres : date, « Aujourd'hui », « Tous les jours » et catégories, conservés après un passage au comptoir
+- Nombre de commandes masquées par les filtres, avec « Tout afficher »
+- Commande de plus de 8 produits réduite à 6, avec un bouton pour voir le reste
+
+**Règles d'affichage tranchées :**
+- Avec un filtre, tous les produits de la catégorie restent visibles ; les autres sont atténués et comptés
+- Le filtre ne change jamais la portée d'une action : le statut concerne la commande entière
+- À partir de 24 h, le retard s'affiche en jours
+
+**Clic sur la mauvaise commande, corrigé :**
+- Le labo s'actualise toutes les 15 secondes : une commande en retard pouvait s'insérer sous le doigt juste avant un clic
+- La place de chaque bouton est notée avant l'actualisation ; pendant 1 seconde, un clic sur un bouton qui a bougé est ignoré, avec un message
+- Un appui en cours retarde l'actualisation d'une seconde, une seule fois : les retards restent toujours détectés
+
+**Choix techniques :**
+- Vérifier la place du bouton cliqué → un bouton qui n'a pas bougé répond tout de suite, le clavier n'est jamais bloqué
+- Écarté : arrêter l'actualisation quand la souris survole la liste → un retard pourrait ne jamais s'afficher
+- Colonnes tirées de repartirCommandesLabo → aucune règle recopiée ; un test vérifie que chaque bloc a sa présentation
+- Bons dépliés mémorisés dans VueLabo → un bon reste déplié quand il change de colonne
+
+**Tests :**
+- Vitest : 623 tests, dont 35 nouveaux sur les retards, les produits affichés et les colonnes
+- Navigateur (Edge) : 200 commandes, dont 20 de 50 produits, de 360 à 1440 px de large
+- Horloge simulée, souris et tactile, quatre tailles : le défaut est reproduit avant la correction, absent après (504 vérifications)
+- Doubles clics : 3 174 essais, puis 1 004 rejoués après la correction, aucun échec
+
+**Limites (à revoir au lot 6) :**
+- Un clic juste après un défilement peut être ignoré si une actualisation vient d'avoir lieu ; le message le signale
+- Le focus peut se perdre quand l'écran tourne, ou si « Tout afficher » disparaît pendant une actualisation
+- Téléphone en paysage : l'en-tête occupe presque tout l'écran
+- Un bon déplié se replie après un passage au comptoir
+- Un retard qui apparaît dans les onglets décale la liste de 7 px
+- Non testés : Firefox, Safari, vrai téléphone, lecteur d'écran
+
+**En mes mots :** (pourquoi vérifier la place du bouton au moment du clic plutôt que bloquer tous les clics après une actualisation ?)
+
+**Prochaine étape :** lot 6 – tablette, mobile, clavier et relecture finale
