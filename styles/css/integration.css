@@ -25,6 +25,15 @@ body {
   .suivi {
     position: relative;
   }
+  /* « Aujourd'hui » ne tient pas à côté des autres filtres du labo : la catégorie passe dessous. */
+  .labo-tete {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filtre-date .filtre {
+    flex: auto;
+    width: auto;
+    padding: 0 4px;
+  }
   .app:has(.carnet.ouvert):not(:has([hidden] .carnet)),
   .app:has(.detail.ouvert):not(:has([hidden] .detail)) {
     .marque,
@@ -54,7 +63,8 @@ body {
   scroll-margin-top: 38px;
 }
 /* Un message du labo peut contenir des retours à la ligne ou un mot très long. */
-.detail .message {
+.detail .message,
+.bon .annexe {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -88,8 +98,24 @@ dialog.fenetre:not(.remise) {
 dialog.fenetre::backdrop {
   background: rgb(39 24 14 / 0.62);
 }
-/* Provisoire, jusqu'au lot 5 : la vue labo, pas encore redessinée, défile d'un bloc. */
-.vue-brute {
-  overflow: auto;
-  padding: var(--espace-4);
+/* Entre 1000 et 1050 px, « Refuser » sortirait du bon. */
+.bon-tete .btn {
+  flex: none;
+  padding-inline: 8px;
+}
+/* « 500 × » est plus large que la colonne prévue pour les quantités. */
+.bon-lignes li {
+  grid-template-columns: minmax(40px, auto) minmax(0, 1fr);
+  column-gap: 6px;
+}
+/* Colonne étroite : le jour et le client passent sous l'heure, au lieu de couper « Aujourd'hui ». */
+.bon-quand {
+  flex-wrap: wrap;
+}
+.bon-jour {
+  flex: 1 1 88px;
+}
+/* À l'intérieur du bon : le haut de la colonne couperait le contour du premier. */
+.lc .bon:focus-visible {
+  outline-offset: -3px;
 }
