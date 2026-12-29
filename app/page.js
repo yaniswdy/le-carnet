@@ -32,6 +32,8 @@ const titresAcces = {
   incompatible: "Navigateur non compatible",
 };
 
+const ONGLET_LABO = '.labo-onglet[aria-pressed="true"]';
+
 // Les vues et les onglets masqués restent montés : leurs éléments ne doivent pas recevoir le focus.
 function estVisible(element) {
   return element?.getClientRects().length > 0 && getComputedStyle(element).visibility === "visible";
@@ -77,26 +79,31 @@ export default function Page() {
   const [vue, setVue] = useState("comptoir");
   const [onglet, setOnglet] = useState("saisie");
   // Ici et non dans VueLabo, démontée à chaque passage au comptoir : le filtre choisi est conservé.
-  // jour null : filtre jamais touché, il suit le jour courant. "" : tous les jours.
+  // jour null : suit le jour courant. "" : tous les jours.
   const [filtreLabo, setFiltreLabo] = useState({ jour: null, categorie: "tout" });
+  // Titre de la rubrique du labo affichée quand l'écran n'en montre qu'une.
+  const [rubriqueLabo, setRubriqueLabo] = useState("À valider");
   // Numéro de la commande affichée en détail au comptoir.
   const [choisie, setChoisie] = useState(null);
   // Au-dessus des deux vues : l'actualisation du labo n'efface pas un texte en cours de saisie.
   const [fenetre, setFenetre] = useState(null);
   const [annonce, setAnnonce] = useState(null);
-  // Où placer le focus au prochain affichage sans fenêtre : { origine, numero, titre, preventScroll }.
+  // Où placer le focus au prochain affichage sans fenêtre : { origine, numero, bonOrigine, titres,
+  // preventScroll }.
   const retourFocus = useRef(null);
   const nombreAValider = commandes.filter((commande) => commande.statut === "recue").length;
   const nombreAConfirmer = commandes.filter((commande) => commande.statut === "acceptee").length;
 
-  // Le bouton d'origine disparaît après un changement : la carte de la commande (labo) ou son
-  // détail (comptoir) prend alors le focus, ou à défaut le titre de sa rubrique ou la liste.
+  // Le bouton d'origine disparaît après un changement : le bon de la commande (labo) ou son détail
+  // (comptoir) prend alors le focus, ou à défaut le titre de sa rubrique ou la liste.
   useEffect(() => {
     if (fenetre || !retourFocus.current) return;
-    const { origine, numero, titre, preventScroll } = retourFocus.current;
+    const { origine, numero, bonOrigine, titres = [], preventScroll } = retourFocus.current;
     retourFocus.current = null;
-    const carte = premierVisible(`[data-numero="${numero}"]`);
-    [origine, carte, titre].find(estVisible)?.focus({ preventScroll });
+    const bon = premierVisible(`[data-numero="${numero}"]`);
+    const cible = [origine, bon, ...titres].find(estVisible);
+    // Un bon resté dans sa colonne est déjà sous les yeux : la colonne ne doit pas bouger.
+    cible?.focus({ preventScroll: preventScroll || cible === bonOrigine });
   });
 
   function actualiser(nouvelleSession) {
@@ -210,11 +217,12 @@ export default function Page() {
   // Clic sur une commande : ouvre une fenêtre ou change le statut tout de suite.
   function demanderStatut(commande, statut, role, bouton) {
     const { numero } = commande;
-    const titre =
+    // Au labo, un petit écran remplace les titres des colonnes par des onglets.
+    const titres =
       role === "vendeur"
-        ? document.querySelector(".liste")
-        : bouton.closest("section").querySelector("h3, h4");
-    retourFocus.current = { origine: bouton, numero, titre };
+        ? [document.querySelector(".liste")]
+        : [bouton.closest(".colonne").querySelector("h2"), document.querySelector(ONGLET_LABO)];
+    retourFocus.current = { origine: bouton, numero, bonOrigine: bouton.closest(".bon"), titres };
     if (["acceptee", "refusee", "annulee"].includes(statut)) {
       setFenetre({ commande, statut, role });
       return;
@@ -253,8 +261,10 @@ export default function Page() {
 
   function fermerAnnonce(detientFocus, focusPrecedent) {
     if (detientFocus) {
-      const titre = premierVisible(".catalogue, .fermer-carnet, .liste, .retour, .vue h3");
-      retourFocus.current = { origine: focusPrecedent, titre };
+      const titre = premierVisible(
+        `.catalogue, .fermer-carnet, .liste, .retour, .colonne h2, ${ONGLET_LABO}`,
+      );
+      retourFocus.current = { origine: focusPrecedent, titres: [titre] };
     }
     setAnnonce(null);
   }
@@ -337,14 +347,16 @@ export default function Page() {
           </div>
           {/* Monté à l'ouverture : le jour par défaut est ainsi calculé dans le navigateur. */}
           {vue === "labo" && (
-            <div className="vue vue-brute">
-              <VueLabo
-                commandes={commandes}
-                filtre={filtreLabo}
-                onFiltrer={setFiltreLabo}
-                onDemanderStatut={demanderStatut}
-              />
-            </div>
+            <VueLabo
+              commandes={commandes}
+              nombreAValider={nombreAValider}
+              filtre={filtreLabo}
+              onFiltrer={setFiltreLabo}
+              rubrique={rubriqueLabo}
+              onChangerRubrique={setRubriqueLabo}
+              onDemanderStatut={demanderStatut}
+              onSignaler={(texte) => setAnnonce({ texte })}
+            />
           )}
         </main>
       ) : (
