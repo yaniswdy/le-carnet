@@ -1,7 +1,7 @@
 {
   "name": "appli-commandes-boulangerie",
   "version": "1.0.0",
-  "description": "",
+  "description": "Gestion des commandes d'une boulangerie, du comptoir au laboratoire",
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -14,13 +14,18 @@
     "type": "git",
     "url": "git+https://github.com/yaniswdy/Appli-Commandes-Boulangerie.git"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "boulangerie",
+    "commandes",
+    "nextjs",
+    "react"
+  ],
+  "author": "Salim Yanis Merabet",
   "license": "ISC",
   "bugs": {
     "url": "https://github.com/yaniswdy/Appli-Commandes-Boulangerie/issues"
   },
-  "homepage": "https://github.com/yaniswdy/Appli-Commandes-Boulangerie#readme",
+  "homepage": "https://le-carnet-eosin.vercel.app",
   "devDependencies": {
     "prettier": "3.10.2",
     "vitest": "^5.1.2"
