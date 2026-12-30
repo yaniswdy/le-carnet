@@ -17,6 +17,8 @@ export default function LignePanier({
   ligne,
   dateRetrait,
   aujourdhui,
+  enFrappe,
+  onFrapper,
   onModifierQuantite,
   onFixerPoids,
   onRetirer,
@@ -28,6 +30,7 @@ export default function LignePanier({
   const auPoids = produit.vente === "poids";
   const { bloque, note } = etatProduit(produit, dateRetrait, aujourdhui);
   const valide = estLigneValide(ligne);
+  const signalee = !valide && !enFrappe;
 
   function retirer({ currentTarget }) {
     const element = currentTarget.closest("li");
@@ -39,7 +42,7 @@ export default function LignePanier({
   }
 
   return (
-    <li className={`ligne ${valide && !bloque ? "" : "en-erreur"}`}>
+    <li className={`ligne ${signalee || bloque ? "en-erreur" : ""}`}>
       <span className="ligne-nom">{libelle}</span>
       <span className="ligne-prix">{valide && formaterMontant(calculerTotal([ligne]))}</span>
       <span className={`ligne-regle ${auPoids ? "au-poids" : ""}`}>
@@ -63,16 +66,29 @@ export default function LignePanier({
           step="1"
           inputMode="numeric"
           aria-label={auPoids ? `Poids de ${libelle} en grammes` : `Quantité de ${libelle}`}
-          aria-invalid={!valide}
+          aria-invalid={signalee}
           aria-describedby={idErreur}
           value={auPoids ? ligne.poids : quantite}
           onFocus={({ target }) => target.select()}
+          // Safari replacerait le curseur après la sélection : taper 3 dans 12 donnerait 123.
+          onMouseDown={(event) => {
+            if (event.target === document.activeElement) return;
+            event.preventDefault();
+            event.target.focus();
+          }}
           // Sinon, Entrée enregistrerait la commande pendant la correction d'une quantité.
-          onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            onFrapper(false);
+          }}
+          onBlur={() => onFrapper(false)}
           onChange={({ target }) => {
             const saisie = target.value === "" ? "" : Number(target.value);
-            if (auPoids) onFixerPoids(produit, saisie);
-            else onModifierQuantite(nomProduit, () => saisie);
+            if (auPoids) {
+              onFixerPoids(produit, saisie);
+              onFrapper(true);
+            } else onModifierQuantite(nomProduit, () => saisie);
           }}
         />
         {!auPoids && (
@@ -95,7 +111,7 @@ export default function LignePanier({
       </button>
       {/* Toujours présent : un lecteur d'écran n'annonce que les changements d'une zone existante. */}
       <span id={idErreur} className="champ-erreur" role="status">
-        {valide
+        {!signalee
           ? bloque && note
           : auPoids
             ? `Poids invalide : entrez ${PLAGE_POIDS}`

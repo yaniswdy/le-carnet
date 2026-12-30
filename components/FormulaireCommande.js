@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   estAuPoids,
   estLigneValide,
@@ -79,13 +79,33 @@ export default function FormulaireCommande({
   const { champs } = erreurs;
   // Le panier a changé depuis le contrôle : le message n'est peut-être plus vrai.
   const erreurRegle = erreurs.lignes === lignes ? erreurs.regle : null;
-  const poidsInvalide = lignes.some((ligne) => estAuPoids(ligne) && !estLigneValide(ligne));
+  // Produit dont le poids est en cours de frappe : son erreur attend la sortie du champ, Entrée ou
+  // l'enregistrement.
+  const [enFrappe, setEnFrappe] = useState(null);
+  const appui = useRef(false);
+  const signalees = lignes.filter(
+    (ligne) => !estLigneValide(ligne) && ligne.nomProduit !== enFrappe,
+  );
   // Avant le chargement du JavaScript, le navigateur enverrait le nom et le téléphone dans l'URL.
   const [pret, setPret] = useState(false);
   useEffect(() => setPret(true), []);
 
+  // Le champ perd le focus dès l'appui : l'erreur affichée aussitôt déplacerait le bouton visé avant
+  // le relâchement, et le clic serait perdu. Elle attend donc la fin du clic.
+  function finirFrappe() {
+    if (!appui.current) return setEnFrappe(null);
+    window.addEventListener("mouseup", () => setTimeout(() => setEnFrappe(null)), { once: true });
+  }
+
+  // La perte de focus due à un appui a lieu dans la même tâche que lui.
+  function noterAppui() {
+    appui.current = true;
+    setTimeout(() => (appui.current = false));
+  }
+
   function envoyer(event) {
     event.preventDefault();
+    setEnFrappe(null);
     const formulaire = event.currentTarget;
     const infos = lireInfos(formulaire);
     const { dateRetrait: date, heureRetrait: heure } = infos;
@@ -135,6 +155,7 @@ export default function FormulaireCommande({
       onSubmit={envoyer}
       onChange={actualiserErreurs}
       onKeyDown={ignorerEntreeMaintenue}
+      onMouseDownCapture={noterAppui}
     >
       <button
         type="button"
@@ -185,6 +206,8 @@ export default function FormulaireCommande({
                 ligne={ligne}
                 dateRetrait={dateRetrait}
                 aujourdhui={aujourdhui}
+                enFrappe={enFrappe === ligne.nomProduit}
+                onFrapper={(debut) => (debut ? setEnFrappe(ligne.nomProduit) : finirFrappe())}
                 onModifierQuantite={onModifierQuantite}
                 onFixerPoids={onFixerPoids}
                 onRetirer={onRetirer}
@@ -252,10 +275,13 @@ export default function FormulaireCommande({
         )}
         <p className="total">
           <span>Total</span>{" "}
-          {total ? (
-            <strong>{total}</strong>
+          {signalees.length === 0 ? (
+            <strong>{total ?? "…"}</strong>
           ) : (
-            <em>Corrigez les quantités {poidsInvalide && "ou poids "}invalides pour l’afficher</em>
+            <em>
+              Corrigez les quantités {signalees.some(estAuPoids) && "ou poids "}invalides pour
+              l’afficher
+            </em>
           )}
         </p>
         <div>
