@@ -108,8 +108,8 @@ J'ai codé les premières étapes en HTML et JavaScript, avec un accompagnement 
 Il faut [Node.js](https://nodejs.org) 22.12, ou une version LTS plus récente.
 
 ```bash
-git clone https://github.com/yaniswdy/Appli-Commandes-Boulangerie.git
-cd Appli-Commandes-Boulangerie
+git clone https://github.com/yaniswdy/le-carnet.git
+cd le-carnet
 npm install
 npm run dev
 ```
