@@ -41,7 +41,7 @@ function Tuile({ produit, ligne, dateRetrait, aujourdhui, onAjouter }) {
   );
 }
 
-export default function Catalogue({ lignes, dateRetrait, aujourdhui, onAjouter }) {
+export default function Catalogue({ lignes, dateRetrait, aujourdhui, onAjouter, onAllerCommande }) {
   const [recherche, setRecherche] = useState("");
   const [categorie, setCategorie] = useState("tout");
   const champ = useRef(null);
@@ -110,6 +110,10 @@ export default function Catalogue({ lignes, dateRetrait, aujourdhui, onAjouter }
         <span className="sr" role="status">
           {retenus.length} {retenus.length > 1 ? "produits" : "produit"}
         </span>
+        {/* Au clavier, évite de parcourir toutes les tuiles. Visible seulement avec le focus. */}
+        <button className="btn btn-principal vers-commande" onClick={onAllerCommande}>
+          Aller à la commande
+        </button>
       </div>
       <div className="cat-liste" ref={liste}>
         {rayons.map(({ libelle, contenu }) => (

@@ -96,6 +96,10 @@ export default function NouvelleCommande({ onEnregistrer }) {
         dateRetrait={dateRetrait}
         aujourdhui={aujourdhui}
         onAjouter={ajouterProduit}
+        onAllerCommande={() => {
+          afficher({ volet: "panier", ouvert: true, focus: [".page-panier"] });
+          relancerGarde();
+        }}
       />
       <button
         className="rappel"

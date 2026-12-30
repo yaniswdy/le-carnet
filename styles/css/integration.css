@@ -78,6 +78,24 @@ body {
 .detail > .vide {
   flex: 1;
 }
+/* Au clavier, en remontant : la tuile ne se cache pas sous le titre collant du rayon. */
+.cat-liste {
+  scroll-padding-top: 56px;
+}
+/* Raccourci au clavier : posé sur le titre du premier rayon, il ne décale rien. */
+.cat-tete {
+  position: relative;
+}
+.vers-commande {
+  position: absolute;
+  top: calc(100% + 3px);
+  z-index: 3;
+}
+/* :active : Safari retire le focus d'un bouton dès l'appui, le clic serait perdu. */
+.vers-commande:not(:focus, :active) {
+  opacity: 0;
+  pointer-events: none;
+}
 dialog.fenetre {
   width: calc(100% - 32px);
   max-height: calc(100dvh - 32px);

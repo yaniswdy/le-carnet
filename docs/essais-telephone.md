@@ -14,6 +14,8 @@ Appareil : ____________  Navigateur : ____________  Date : ____________
 - [ ] Toucher vite trois fois une tuile : la quantité passe à 3
 - [ ] Clavier ouvert : le champ en cours et le texte tapé restent visibles, jusqu'à la remarque
 - [ ] Le téléphone ouvre un clavier de chiffres
+- [ ] Produit au poids : la fenêtre reste visible au-dessus du clavier, le montant suit la frappe
+- [ ] Panier : toucher un poids ou une quantité ouvre le clavier, taper remplace l'ancienne valeur
 - [ ] Le calendrier et l'heure se choisissent au doigt
 - [ ] Enregistrer : une seule commande est créée
 

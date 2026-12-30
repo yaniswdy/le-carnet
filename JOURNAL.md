@@ -547,3 +547,29 @@
 **En mes mots :** (pourquoi enregistrer une quantité de 1 et le poids à part, plutôt que 350 dans la quantité ?)
 
 **Prochaine étape :** lot 3, finitions et vérification finale
+
+## 30/12/2026 – Catalogue complet, lot 3 : finitions et vérification finale
+
+**Fait :**
+- Erreur de poids affichée à la sortie du champ, sur Entrée ou à l'enregistrement, plus pendant la frappe
+- Raccourci clavier « Aller à la commande » : du dernier filtre au panier en 1 Tab, Entrée, 1 Tab, au lieu de plus de 100 tabulations
+- Safari : cliquer sur 12 puis taper 3 donne bien 3 (avant : 123, enregistrable)
+- V2 complétée dans la feuille de route : espace gérant et fiches produits pour les employés
+
+**Choix techniques :**
+- L'erreur attend la fin du clic → sinon son apparition déplaçait les boutons de 36 px et le clic était perdu
+- Contrôle à l'enregistrement inchangé → l'affichage de l'erreur peut attendre, jamais la vérification
+- Raccourci invisible sans focus → rien ne change à la souris ni au toucher
+
+**Tests :**
+- Vitest : 745 tests
+- Edge, Firefox et WebKit : parcours complet, paniers mixtes, arrondis, délais, sauvegarde et valeurs invalides, sur ordinateur, tablette et mobile
+- Aucune quantité ni aucun poids invalide enregistré, quel que soit le chemin essayé
+
+**Limites :**
+- Listées dans docs/roadmap.md
+- Vrai téléphone, vrai Safari et lecteur d'écran non testés
+
+**En mes mots :** (pourquoi séparer le moment où l'erreur s'affiche du moment où la saisie est vérifiée ?)
+
+**Prochaine étape :** README et captures, puis publication de la V1
