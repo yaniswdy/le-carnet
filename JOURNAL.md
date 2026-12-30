@@ -491,3 +491,30 @@
 **En mes mots :** (pourquoi mesurer la place des boutons avant et après l'actualisation ?)
 
 **Prochaine étape :** déploiement sur Vercel, essais sur un vrai téléphone, puis étape 7 – README
+
+## 30/12/2026 – Catalogue complet, lot 1 : 90 références à l'unité
+
+**Fait :**
+- Site en ligne sur Vercel : https://le-carnet-eosin.vercel.app
+- Catalogue de 14 produits remplacé par 90 références à l'unité ; les 14 références au poids arrivent au lot 2
+- Règle des 20 pains supprimée : le délai de 48 h ne concerne plus que les pâtisseries de plus de 6 parts
+- Quatre produits retirés de la vente (Millefeuille, Écrin caramel, Royal 8 parts, ancienne galette), toujours lisibles dans les anciennes commandes
+
+**Choix techniques :**
+- Identifiants existants conservés quand le produit correspond → les anciennes commandes restent reliées au catalogue
+- Produits retirés dans une liste à part → impossible de les revendre par erreur, sans filtre à ajouter partout
+- Montants calculés en centimes entiers → 3 × 0,35 € donne exactement 1,05 €
+- Total et prix enregistrés jamais recalculés → un changement de prix ne touche pas les anciennes commandes
+
+**Tests :**
+- Vitest : 678 tests ; 53 anciens adaptés (48 pour un produit retiré, 3 pour la fin des 20 pains, 2 pour le catalogue élargi), 43 nouveaux
+- Commande créée sur l'ancienne version en ligne, puis ouverte avec ce lot : prix, total et lignes intacts
+- Navigateur (Edge) : parcours complet, catalogue de 1440 à 320 px, délais, appuis rapides
+
+**Limites :**
+- Au clavier, 89 tuiles à passer entre la recherche et le panier : raccourci prévu au lot 3
+- Firefox, WebKit et vrai téléphone non testés sur ce lot
+
+**En mes mots :** (pourquoi garder les produits retirés dans une liste à part plutôt que les supprimer ?)
+
+**Prochaine étape :** lot 2, vente au poids

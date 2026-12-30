@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { etatReglement, formaterJour, formaterMontant, formaterTelephone } from "../lib/affichage";
-import { produits } from "../lib/produits";
-import { statutsPossibles } from "../lib/regles";
+import { trouverProduit } from "../lib/produits";
+import { calculerTotal, statutsPossibles } from "../lib/regles";
 import { Fanion } from "./Fenetre";
 import { relancerGarde } from "./garde";
 import Icone from "./Icone";
@@ -70,11 +70,8 @@ function Contenu({ commande, maintenant, onDemanderStatut }) {
         <ul className="facture">
           {commande.lignes.map(({ nomProduit, quantite, prixUnitaire }, rang) => (
             <li key={rang}>
-              <b>{quantite} ×</b> {/* Un produit a pu sortir du catalogue depuis la commande. */}
-              <span>
-                {produits.find(({ nom }) => nom === nomProduit)?.libelle ?? nomProduit}
-              </span>{" "}
-              <b>{formaterMontant(quantite * prixUnitaire)}</b>
+              <b>{quantite} ×</b> <span>{trouverProduit(nomProduit)?.libelle ?? nomProduit}</span>{" "}
+              <b>{formaterMontant(calculerTotal([{ quantite, prixUnitaire }]))}</b>
             </li>
           ))}
         </ul>

@@ -17,6 +17,12 @@ Objectif : 5 janvier 2027. Étapes suivies dans `CLAUDE.md`. L'étape 6, le desi
 
 Les six lots sont terminés.
 
+Catalogue complet, dernière évolution de la V1, en trois lots :
+
+1. 90 références à l'unité, calculs en centimes, anciens produits lisibles (terminé)
+2. Vente au poids : 14 références, saisie en grammes, seuil de 48 h, recherche élargie aux catégories
+3. Finitions : raccourci clavier « Aller à la commande », confort avec 104 références sur ordinateur, tablette et mobile, non-régression globale
+
 À vérifier après le déploiement (voir `essais-telephone.md`) :
 
 - Vrai téléphone : clavier virtuel, calendrier déroulant, lien d'appel, retour Android sur une fenêtre
