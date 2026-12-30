@@ -453,3 +453,41 @@
 **En mes mots :** (pourquoi vérifier la place du bouton au moment du clic plutôt que bloquer tous les clics après une actualisation ?)
 
 **Prochaine étape :** lot 6 – tablette, mobile, clavier et relecture finale
+
+## 30/12/2026 – Roadmap 6, lot 6 : tablette, mobile, clavier et relecture finale
+
+**Fait :**
+- Clavier : Entrée sur une commande ouvre son détail, Échap ramène à la liste
+- Focus conservé quand l'écran tourne ou change de largeur
+- Téléphone en paysage : en-tête réduit, une seule barre de défilement par zone, boutons du bas visibles
+- Plus de débordement à 320 px de large ; l'annonce ne masque plus le total du détail
+- Labo : bon déplié conservé après un passage au comptoir, onglets de hauteur fixe
+- Catalogue : les saisons se mettent à jour seules après minuit
+- Messages d'erreur avec le libellé français (« Écrin caramel ») ; identifiants et règles inchangés
+- Icône de l'onglet : le « C » du logo, crème sur fond brun
+- Liste d'essais sur un vrai téléphone : docs/essais-telephone.md
+
+**Choix techniques :**
+- Clic après un défilement : les places des boutons sont mesurées avant et après l'actualisation → seuls ceux que l'actualisation a déplacés sont bloqués ; au moindre doute, la comparaison stricte reste
+- Une seule fonction replace le focus après une rotation → pas de cas particulier par écran, jamais dans un champ, qui ouvrirait le clavier virtuel
+- Media query sur la hauteur → rien ne change au-dessus de 560 px de haut
+
+**Tests :**
+- Vitest : 635 tests ; 21 anciens tests ont changé de texte attendu, 12 nouveaux
+- Trois moteurs : Edge, Firefox et WebKit (moteur de Safari), parcours complet au clavier seul compris
+- Mauvaise commande, horloge simulée : 504 contrôles dans Edge, 476 dans Firefox et dans WebKit, aucun échec
+- Doubles clics dans Edge : 3 174 essais, aucun échec
+- Campagne interrompue par la mise en veille du PC : reprise des seuls essais manquants, code vérifié identique par empreinte
+
+**Limites :**
+- Focus perdu une fois après une rotation, non reproduit en 245 essais ciblés : cause inconnue
+- Paysage : l'annonce recouvre des boutons du labo pendant 5 secondes, sauf si on la ferme
+- Remarque sur mobile : champ en partie caché par le clavier jusqu'à la première lettre tapée
+- Après un changement de catégorie, un clic immédiat à l'ancienne place d'un bon touche le nouveau bon affiché
+- Bouton « précédent » : commandes conservées, saisie en cours perdue
+- Rotation : le catalogue peut revenir en haut de la liste
+- Non testés : vrai téléphone, vrai Safari, lecteur d'écran
+
+**En mes mots :** (pourquoi mesurer la place des boutons avant et après l'actualisation ?)
+
+**Prochaine étape :** déploiement sur Vercel, essais sur un vrai téléphone, puis étape 7 – README
