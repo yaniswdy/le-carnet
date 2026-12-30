@@ -61,6 +61,7 @@ export default function FormulaireCommande({
   nombreArticles,
   total,
   dateRetrait,
+  aujourdhui,
   onDater,
   onModifierQuantite,
   onRetirer,
@@ -175,6 +176,7 @@ export default function FormulaireCommande({
                 key={ligne.nomProduit}
                 ligne={ligne}
                 dateRetrait={dateRetrait}
+                aujourdhui={aujourdhui}
                 onModifierQuantite={onModifierQuantite}
                 onRetirer={onRetirer}
               />

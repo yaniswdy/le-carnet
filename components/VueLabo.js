@@ -14,7 +14,20 @@ const DEPLACEMENT_PX = 10;
 // Durée d'un appui ordinaire : l'actualisation attend sa fin.
 const DUREE_APPUI_MS = 500;
 
-// rubrique : titre du bloc affiché quand l'écran n'en montre qu'un.
+// places : Map des boutons et de leur ancienne place. Un bouton nouveau ou jusque-là masqué a bougé.
+function estEnPlace(bouton, places) {
+  const avant = places.get(bouton);
+  const apres = bouton.getBoundingClientRect();
+  return avant?.width > 0 && Math.hypot(apres.x - avant.x, apres.y - avant.y) < DEPLACEMENT_PX;
+}
+
+// Seul l'un des deux est affiché, selon la largeur ; focus() est sans effet sur l'autre.
+function focaliserTitre(colonne) {
+  document.querySelector('.labo-onglet[aria-pressed="true"]').focus();
+  colonne.querySelector("h2").focus();
+}
+
+// rubrique : titre du bloc affiché quand l'écran n'en montre qu'un. deplies : numéros des bons dépliés.
 export default function VueLabo({
   commandes,
   nombreAValider,
@@ -22,14 +35,16 @@ export default function VueLabo({
   onFiltrer,
   rubrique,
   onChangerRubrique,
+  deplies,
+  onDeplier,
   onDemanderStatut,
   onSignaler,
 }) {
   const [maintenant, setMaintenant] = useState(() => new Date());
-  // Ici et non dans Bon : un bon change de colonne avec son statut, son état serait perdu.
-  const [deplies, setDeplies] = useState([]);
   const dernierAppui = useRef(-Infinity);
-  // Place de chaque bouton des bons juste avant la dernière actualisation : { debut, places }.
+  // Dernière actualisation : { debut, places, largeur, fixes, colonne }. places : place de chaque bouton
+  // des bons juste avant. largeur : celle de l'écran. fixes : boutons restés en place juste après.
+  // colonne : celle qui avait le focus.
   const reperes = useRef(null);
   const { categorie } = filtre;
   const aujourdhui = jourLocal(maintenant);
@@ -48,7 +63,8 @@ export default function VueLabo({
     function actualiser() {
       const boutons = [...document.querySelectorAll(".bon button")];
       const places = new Map(boutons.map((bouton) => [bouton, bouton.getBoundingClientRect()]));
-      reperes.current = { debut: performance.now(), places };
+      const colonne = document.activeElement.closest(".colonne");
+      reperes.current = { debut: performance.now(), places, largeur: innerWidth, colonne };
       setMaintenant(new Date());
     }
     const minuterie = setInterval(() => {
@@ -63,20 +79,42 @@ export default function VueLabo({
     };
   }, []);
 
+  useEffect(() => {
+    const repere = reperes.current;
+    if (!repere) return;
+    // L'actualisation a retiré l'élément qui avait le focus, par exemple « Tout afficher ».
+    if (repere.colonne && document.activeElement === document.body) focaliserTitre(repere.colonne);
+    // À la deuxième image, le navigateur a fini de recaler une colonne défilée. Un défilement plus
+    // tardif vient de l'utilisateur : il ne compte pas comme un déplacement.
+    let image = requestAnimationFrame(() => {
+      image = requestAnimationFrame(() => {
+        const boutons = [...repere.places.keys()];
+        repere.fixes = new Set(boutons.filter((bouton) => estEnPlace(bouton, repere.places)));
+      });
+    });
+    return () => cancelAnimationFrame(image);
+  }, [maintenant]);
+
+  // La liste change pour une autre raison : fixes n'est plus valable, seules les places d'avant comptent.
+  useEffect(() => {
+    if (reperes.current) reperes.current = { ...reperes.current, fixes: null };
+  }, [commandes, filtre, rubrique, deplies]);
+
   // Le bouton cliqué vient d'arriver sous le doigt : le clic visait peut-être une autre commande.
   // Au clavier (detail 0), le focus suit son bouton : rien à vérifier.
   function ignorerBoutonDeplace(event) {
     if (event.detail === 0 || !reperes.current) return;
-    const { debut, places } = reperes.current;
+    const { debut, places, largeur, fixes } = reperes.current;
     const bouton = event.target.closest(".bon button");
     if (!bouton || performance.now() - debut > DELAI_REPERAGE_MS) {
-      // Un clic ailleurs (onglet, filtre) change lui-même la liste : les repères ne valent plus.
-      if (!event.target.closest(".bon")) reperes.current = null;
+      // Un onglet ou un filtre change lui-même la liste : les repères ne valent plus.
+      if (event.target.closest(".labo-tete, .labo-onglets")) reperes.current = null;
       return;
     }
-    const avant = places.get(bouton);
-    const apres = bouton.getBoundingClientRect();
-    if (avant && Math.hypot(apres.x - avant.x, apres.y - avant.y) < DEPLACEMENT_PX) return;
+    // Une rotation déplace aussi les bons : fixes ne vaut qu'à largeur égale.
+    const enPlace =
+      fixes && largeur === innerWidth ? fixes.has(bouton) : estEnPlace(bouton, places);
+    if (enPlace) return;
     event.stopPropagation();
     relancerGarde();
     onSignaler("La liste vient de changer : vérifiez la commande, puis recommencez");
@@ -84,17 +122,15 @@ export default function VueLabo({
 
   function basculer(numero, bouton) {
     const deplie = deplies.includes(numero);
-    setDeplies(deplie ? deplies.filter((n) => n !== numero) : [...deplies, numero]);
+    onDeplier(deplie ? deplies.filter((n) => n !== numero) : [...deplies, numero]);
     // Une longue liste repliée laisserait le bouton loin au-dessus de l'écran.
     if (deplie) requestAnimationFrame(() => bouton.scrollIntoView({ block: "center" }));
     relancerGarde();
   }
 
   function toutAfficher({ currentTarget }) {
-    // Le bouton va disparaître. Seul l'un des deux est affiché, selon la largeur ; focus() est sans
-    // effet sur l'autre.
-    document.querySelector('.labo-onglet[aria-pressed="true"]').focus();
-    currentTarget.closest(".colonne").querySelector("h2").focus();
+    // Le bouton va disparaître.
+    focaliserTitre(currentTarget.closest(".colonne"));
     onFiltrer({ jour: "", categorie: "tout" });
     relancerGarde();
   }

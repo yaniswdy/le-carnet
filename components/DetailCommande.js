@@ -117,8 +117,21 @@ export default function DetailCommande({ commande, maintenant, onFermer, onDeman
     retour.current.focus();
   }, [commande?.numero]);
 
+  // Échap ramène à la commande dans la liste. Sur mobile, la liste est masquée : focus() est sans effet
+  // et le détail se ferme. repeat : la touche encore enfoncée vient peut-être de fermer une fenêtre.
+  function surTouche({ key, repeat }) {
+    if (key !== "Escape" || repeat || !commande) return;
+    const rang = document.getElementById(`rang-${commande.numero}`);
+    rang.focus();
+    if (document.activeElement !== rang) onFermer();
+  }
+
   return (
-    <section className={`detail ${commande ? "ouvert" : ""}`} aria-label="Détail de la commande">
+    <section
+      className={`detail ${commande ? "ouvert" : ""}`}
+      aria-label="Détail de la commande"
+      onKeyDown={surTouche}
+    >
       {commande ? (
         <>
           <button ref={retour} className="lien retour" onClick={onFermer}>

@@ -39,8 +39,8 @@ function estVisible(element) {
   return element?.getClientRects().length > 0 && getComputedStyle(element).visibility === "visible";
 }
 
-function premierVisible(selecteur) {
-  return [...document.querySelectorAll(selecteur)].find(estVisible);
+function premierVisible(selecteur, zone = document) {
+  return [...zone.querySelectorAll(selecteur)].find(estVisible);
 }
 
 // L'accès même à localStorage peut lever une exception : null est alors traité comme un échec.
@@ -83,6 +83,8 @@ export default function Page() {
   const [filtreLabo, setFiltreLabo] = useState({ jour: null, categorie: "tout" });
   // Titre de la rubrique du labo affichée quand l'écran n'en montre qu'une.
   const [rubriqueLabo, setRubriqueLabo] = useState("À valider");
+  // Numéros des bons du labo dépliés.
+  const [bonsDeplies, setBonsDeplies] = useState([]);
   // Numéro de la commande affichée en détail au comptoir.
   const [choisie, setChoisie] = useState(null);
   // Au-dessus des deux vues : l'actualisation du labo n'efface pas un texte en cours de saisie.
@@ -91,6 +93,7 @@ export default function Page() {
   // Où placer le focus au prochain affichage sans fenêtre : { origine, numero, bonOrigine, titres,
   // preventScroll }.
   const retourFocus = useRef(null);
+  const dernierFocus = useRef(null);
   const nombreAValider = commandes.filter((commande) => commande.statut === "recue").length;
   const nombreAConfirmer = commandes.filter((commande) => commande.statut === "acceptee").length;
 
@@ -105,6 +108,29 @@ export default function Page() {
     // Un bon resté dans sa colonne est déjà sous les yeux : la colonne ne doit pas bouger.
     cible?.focus({ preventScroll: preventScroll || cible === bonOrigine });
   });
+
+  // Une rotation ou un changement de largeur peut masquer l'élément qui a le focus : il passe alors au
+  // plus proche voisin prévu pour le recevoir, ou à défaut à un bouton. Jamais à un champ, qui
+  // ouvrirait le clavier virtuel, ni à un bouton d'enregistrement.
+  useEffect(() => {
+    function replacerFocus() {
+      if (!dernierFocus.current || estVisible(dernierFocus.current)) return;
+      for (let zone = dernierFocus.current.parentElement; zone; zone = zone.parentElement) {
+        const cible =
+          premierVisible('[tabindex="-1"]', zone) ??
+          premierVisible('button:enabled:not([type="submit"]), select', zone);
+        if (cible) return cible.focus({ preventScroll: true });
+      }
+    }
+    window.addEventListener("resize", replacerFocus);
+    return () => window.removeEventListener("resize", replacerFocus);
+  }, []);
+
+  // Focus quitté volontairement, par un clic à côté : une rotation ne doit pas le ramener. Un élément
+  // masqué par la rotation, ou un changement de fenêtre, ne compte pas.
+  function oublierFocus({ target, relatedTarget }) {
+    if (!relatedTarget && document.hasFocus() && estVisible(target)) dernierFocus.current = null;
+  }
 
   function actualiser(nouvelleSession) {
     sessionCourante.current = nouvelleSession;
@@ -274,6 +300,8 @@ export default function Page() {
       className="lc app"
       onMouseDownCapture={ignorerDoubleClic}
       onClickCapture={ignorerDoubleClic}
+      onFocus={({ target }) => (dernierFocus.current = target)}
+      onBlur={oublierFocus}
     >
       <header className="barre">
         <span className="marque">Le Carnet</span>
@@ -354,6 +382,8 @@ export default function Page() {
               onFiltrer={setFiltreLabo}
               rubrique={rubriqueLabo}
               onChangerRubrique={setRubriqueLabo}
+              deplies={bonsDeplies}
+              onDeplier={setBonsDeplies}
               onDemanderStatut={demanderStatut}
               onSignaler={(texte) => setAnnonce({ texte })}
             />

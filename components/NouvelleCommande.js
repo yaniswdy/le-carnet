@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { formaterMontant } from "../lib/affichage";
 import { augmenterQuantite } from "../lib/catalogue";
-import { calculerTotal, estQuantiteValide } from "../lib/regles";
+import { calculerTotal, estQuantiteValide, jourLocal } from "../lib/regles";
 import Catalogue from "./Catalogue";
 import FormulaireCommande from "./FormulaireCommande";
 import { ignorerEntreeMaintenue, relancerGarde } from "./garde";
@@ -14,11 +14,18 @@ export default function NouvelleCommande({ onEnregistrer }) {
   // focus : sélecteurs par priorité, le premier élément trouvé reçoit le focus.
   const [affichage, setAffichage] = useState({ volet: "panier", ouvert: false, focus: [] });
   const { volet, ouvert } = affichage;
+  // Appli laissée ouverte la nuit : les saisons suivent le nouveau jour sans attendre un clic.
+  const [aujourdhui, setAujourdhui] = useState(() => jourLocal());
 
   const valides = lignes.filter((ligne) => estQuantiteValide(ligne.quantite));
   const nombreArticles = valides.reduce((somme, ligne) => somme + ligne.quantite, 0);
   // null : une quantité est à corriger.
   const total = valides.length === lignes.length ? formaterMontant(calculerTotal(lignes)) : null;
+
+  useEffect(() => {
+    const minuterie = setInterval(() => setAujourdhui(jourLocal()), 60_000);
+    return () => clearInterval(minuterie);
+  }, []);
 
   useEffect(() => {
     affichage.focus
@@ -58,7 +65,12 @@ export default function NouvelleCommande({ onEnregistrer }) {
 
   return (
     <div className="vente">
-      <Catalogue lignes={lignes} dateRetrait={dateRetrait} onAjouter={ajouterProduit} />
+      <Catalogue
+        lignes={lignes}
+        dateRetrait={dateRetrait}
+        aujourdhui={aujourdhui}
+        onAjouter={ajouterProduit}
+      />
       <button
         className="rappel"
         onKeyDown={ignorerEntreeMaintenue}
@@ -81,6 +93,7 @@ export default function NouvelleCommande({ onEnregistrer }) {
         nombreArticles={nombreArticles}
         total={total}
         dateRetrait={dateRetrait}
+        aujourdhui={aujourdhui}
         onDater={setDateRetrait}
         onModifierQuantite={modifierQuantite}
         onRetirer={retirerProduit}
