@@ -21,7 +21,7 @@ Catalogue complet, dernière évolution de la V1, en trois lots :
 
 1. 90 références à l'unité, calculs en centimes, anciens produits lisibles (terminé)
 2. Vente au poids : 14 références, saisie en grammes, seuil de 48 h, recherche élargie aux catégories (terminé)
-3. Finitions : raccourci clavier « Aller à la commande », confort avec 104 références sur ordinateur, tablette et mobile, non-régression globale
+3. Finitions : raccourci clavier « Aller à la commande », confort avec 104 références sur ordinateur, tablette et mobile, non-régression globale (terminé)
 
 À vérifier après le déploiement (voir `essais-telephone.md`) :
 
@@ -37,6 +37,11 @@ Limites connues, acceptées pour la V1 :
 - Après un changement de catégorie au labo, un clic immédiat à l'ancienne place d'un bon touche le nouveau bon affiché
 - Bouton « précédent » du navigateur : commandes conservées, saisie en cours perdue
 - Rotation : le catalogue peut revenir en haut de la liste
+- Clavier : pas de raccourci du panier vers la recherche ; sous Firefox, en remontant, le titre du rayon peut couvrir une partie d'une tuile
+- Après la fermeture d'une fenêtre, un second clic au même endroit est ignoré pendant une demi-seconde (protection contre les doubles clics)
+- Écran de 320 px : un long nom de client peut être coupé au milieu d'un mot dans le détail
+- Téléphone en paysage : liste du panier étroite, mais utilisable
+- Une page d'une ancienne version restée ouverte affiche une vente au poids « 1 × » avec le bon montant, sans le poids
 
 Décisions prises pour ces lots :
 
@@ -66,9 +71,27 @@ Une personne différente s'occupe de chaque service. Le vendeur récupère les p
 - Authentification et gestion des rôles
 - Synchronisation de plusieurs postes de travail, qui lèvera la restriction à un seul onglet
 
-### Catalogue
+### Espace gérant : administrer le catalogue
 
-- Interface du gérant pour administrer le catalogue
+Accès réservé au gérant, par authentification. Le rôle est contrôlé côté serveur, pas seulement caché dans l'interface.
+
+- Ajouter un produit
+- Modifier son nom, son prix et sa catégorie
+- Choisir la vente à l'unité ou au kilogramme
+- Gérer la disponibilité, les périodes saisonnières et les délais de commande
+- Archiver un produit sans perdre l'historique : les anciennes commandes gardent leur nom, leur prix et leur poids
+
+### Catalogue informatif pour les employés
+
+Fiche consultable pendant une prise de commande, sans perdre la saisie en cours :
+
+- Photo et description
+- Ingrédients et farines utilisées
+- Allergènes vérifiés
+- Conseils de conservation et de dégustation
+- Accompagnements, par exemple le pain de mie avec le foie gras
+
+Ces informations seront fournies et vérifiées par la boulangerie. Rien ne doit être inventé, surtout pour les allergènes.
 
 ### Production par service
 
