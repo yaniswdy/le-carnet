@@ -135,3 +135,11 @@ dist
 .yarn/install-state.gz
 .pnp.*
 /.idea
+
+# Documents de travail, gardés en local
+/.claude/
+/CLAUDE.md
+/JOURNAL.md
+/docs/*
+!/docs/roadmap.md
+!/docs/captures/

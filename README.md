@@ -40,7 +40,7 @@ flowchart LR
     A -->|Pâtissier| G[Refusée]
 ```
 
-Le vendeur peut aussi annuler une commande tant qu'elle n'est pas retirée.
+Le vendeur peut aussi annuler une commande, de Reçue à Prête.
 
 ## Fonctionnalités
 
@@ -100,7 +100,6 @@ L'interface n'utilise aucune bibliothèque de composants : fenêtres `<dialog>` 
 - **745 tests automatisés** avec Vitest : règles métier, calcul des montants, catalogue, affichage et sauvegarde.
 - **Parcours complets dans un navigateur** avec Edge, Firefox et WebKit, en taille ordinateur, tablette et mobile, dont un parcours entier au clavier. Ces essais ont été menés à part : `npm test` ne les lance pas.
 - **Un cycle court par fonctionnalité :** plan, branche dédiée, tests, relecture, validation, puis fusion.
-- **Un journal de bord** qui garde les choix, les solutions écartées, les défauts trouvés et les limites.
 
 J'ai codé les premières étapes en HTML et JavaScript, avec un accompagnement pédagogique. L'application a ensuite été réécrite avec Next.js et développée avec l'assistance d'une IA : je définis le besoin et les règles métier, je valide les plans et je teste avant chaque publication.
 
@@ -130,7 +129,7 @@ L'application s'ouvre sur <http://localhost:3000>. Aucune variable d'environneme
 - Il n'y a pas de connexion : les rôles sont séparés par écran, pas protégés par un compte.
 - Le catalogue se modifie dans le code, et le nombre de commandes du matin n'est pas plafonné.
 - Les essais sur un vrai téléphone, sur Safari et avec un lecteur d'écran restent à faire.
-- Quelques défauts mineurs d'affichage et de navigation au clavier sont acceptés et [listés dans la feuille de route](docs/roadmap.md#v1--remplacer-le-carnet).
+- Quelques défauts mineurs d'affichage et de navigation au clavier sont acceptés et [listés dans la feuille de route](docs/roadmap.md#limites-connues-de-la-v1).
 
 **La V2 est prévue, mais pas commencée :**
 
@@ -144,7 +143,6 @@ L'application restera réservée aux employés, sans espace client ni vente en l
 
 ## Documentation
 
-- [Feuille de route](docs/roadmap.md) : étapes de la V1, limites détaillées et contenu de la V2
-- [Journal de bord](JOURNAL.md) : choix techniques et tests, étape par étape
-- [Cahier des charges](docs/cahier-des-charges.pdf) : besoin de départ ; la feuille de route remplace sa V2
-- [Essais sur téléphone](docs/essais-telephone.md) : liste de vérification
+- [Feuille de route](docs/roadmap.md) : limites connues de la V1 et contenu de la V2
+- [Licence du code](LICENSE) : ISC
+- [Licences des polices](styles/polices/LICENCES.md) : SIL Open Font License 1.1

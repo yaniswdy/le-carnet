@@ -1,2 +1,2 @@
-// Les consignes du projet sont dans CLAUDE.md : pas d'AGENTS.md genere par Next.js.
+// Next.js ne doit pas générer de fichier AGENTS.md dans le projet.
 export default { agentRules: false, experimental: { agentUpgrade: false } };
