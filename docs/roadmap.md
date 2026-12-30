@@ -15,29 +15,22 @@ Objectif : 5 janvier 2027. Étapes suivies dans `CLAUDE.md`. L'étape 6, le desi
 5. Laboratoire : bons, colonnes, filtres, retards
 6. Tablette, mobile, clavier, relecture finale
 
-À vérifier au lot 6, d'après les limites relevées :
+Les six lots sont terminés.
 
-- Deux barres de défilement sous 560 px de haut
-- Icône de l'onglet, absente du dossier de design
-- Firefox, Safari, vrai téléphone et clavier virtuel
-- Lecteur d'écran réel, zoom à 200 % et contrastes mesurés
-- Retour à la page par les boutons précédent et suivant du navigateur
-- Choix d'une date dans le calendrier déroulant, à la souris et au doigt
-- Fenêtres : lecture de l'annonce après leur fermeture, retour Android, clavier virtuel ouvert
-- Écran de moins de 560 px de haut (téléphone en paysage, zoom à 200 %) : barre « Voir la commande » et boutons du bas du détail visibles
-- Écran de 320 px de large : en-tête et onglets sans débordement
-- Clavier, sur grand écran : atteindre le détail d'une commande sans traverser toute la liste
-- Changement d'orientation ou de largeur avec un détail ouvert : focus conservé
-- Annonce qui masque le total du détail pendant 5 secondes, vers 641 px de large
-- Lien d'appel du téléphone sur un vrai appareil
-- Après minuit, produit dont la saison vient de finir encore cliquable jusqu'à la prochaine action
-- Messages des règles : nom interne affiché (« ecrin caramel ») au lieu du libellé
-- Labo, changement d'orientation ou de largeur : focus conservé
-- Labo, « Tout afficher » qui disparaît pendant une actualisation : focus conservé
-- Labo sur un téléphone en paysage : en-tête trop haut, presque aucun bon visible
-- Labo, bon déplié replié après un passage au comptoir
-- Labo, retard qui apparaît dans les onglets : liste décalée de 7 px
-- Labo, clic volontaire juste après un défilement et une actualisation : ignoré, avec un message
+À vérifier après le déploiement (voir `essais-telephone.md`) :
+
+- Vrai téléphone : clavier virtuel, calendrier déroulant, lien d'appel, retour Android sur une fenêtre
+- Vrai Safari, sur iPhone ou Mac
+- Lecteur d'écran, surtout l'annonce après la fermeture d'une fenêtre
+
+Limites connues, acceptées pour la V1 :
+
+- Focus perdu une fois après une rotation, cause inconnue, non reproduit
+- Téléphone en paysage : l'annonce recouvre des boutons du labo pendant 5 secondes, sauf si on la ferme
+- Remarque sur mobile : champ en partie caché par le clavier jusqu'à la première lettre tapée
+- Après un changement de catégorie au labo, un clic immédiat à l'ancienne place d'un bon touche le nouveau bon affiché
+- Bouton « précédent » du navigateur : commandes conservées, saisie en cours perdue
+- Rotation : le catalogue peut revenir en haut de la liste
 
 Décisions prises pour ces lots :
 

@@ -6,12 +6,18 @@ import { calculerTotal, estQuantiteValide, QUANTITE_MAX } from "../lib/regles";
 import { relancerGarde } from "./garde";
 import Icone from "./Icone";
 
-export default function LignePanier({ ligne, dateRetrait, onModifierQuantite, onRetirer }) {
+export default function LignePanier({
+  ligne,
+  dateRetrait,
+  aujourdhui,
+  onModifierQuantite,
+  onRetirer,
+}) {
   const idErreur = useId();
   const { nomProduit, quantite } = ligne;
   const produit = produits.find((p) => p.nom === nomProduit);
   const { libelle } = produit;
-  const { bloque, note } = etatProduit(produit, dateRetrait);
+  const { bloque, note } = etatProduit(produit, dateRetrait, aujourdhui);
   const valide = estQuantiteValide(quantite);
 
   function retirer({ currentTarget }) {

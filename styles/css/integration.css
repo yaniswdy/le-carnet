@@ -119,3 +119,221 @@ dialog.fenetre::backdrop {
 .lc .bon:focus-visible {
   outline-offset: -3px;
 }
+/* Un retard qui apparaît ajoute une ligne à un onglet : sa place est réservée, la liste ne bouge pas. */
+.labo-onglet {
+  min-height: 73px;
+  padding-inline: 0;
+}
+.labo-onglet i {
+  white-space: nowrap;
+}
+/* Écran partagé en deux : l'annonce reste à gauche, sans couvrir le total ni les actions de droite. */
+@container app (min-width: 641px) and (max-width: 1000px) {
+  .annonce {
+    left: 12px;
+    transform: none;
+    max-width: min(306px, calc(100% - 394px));
+  }
+}
+@container app (max-width: 640px) {
+  .labo-onglet {
+    min-height: 67px;
+  }
+  /* Sinon, « Aujourd'hui » passerait sur la date. */
+  .filtre-date .champ {
+    flex: none;
+  }
+}
+/* Colonne ou écran très étroit : « Annuler la commande » sortirait du détail. */
+@container app (max-width: 360px) or ((min-width: 641px) and (max-width: 720px)) {
+  .detail-haut {
+    gap: 6px;
+    padding-right: 10px;
+  }
+  .detail-haut .fanion {
+    padding: 0 20px 0 12px;
+    gap: 6px;
+    font-size: 15px;
+  }
+  .detail-haut .fanion b {
+    font-size: 18px;
+  }
+  .detail-haut .btn {
+    padding-inline: 8px;
+  }
+}
+@container app (max-width: 360px) {
+  .marque {
+    font-size: 26px;
+  }
+  .poste {
+    padding: 0 9px;
+  }
+  .filtre-date .champ input {
+    width: 114px;
+    padding: 4px;
+    font-size: 14px;
+  }
+  .sous-barre {
+    padding: 0 12px;
+    gap: 12px;
+  }
+  .sous-barre .onglet {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .labo-onglet i {
+    font-size: 12px;
+  }
+}
+/* Téléphone en paysage, ou zoom à 200 % : l'appli tient dans la hauteur, sans seconde barre de
+   défilement. Les barres sont réduites, les boutons du bas restent visibles. */
+@media (height < 560px) {
+  .app {
+    min-height: 320px;
+  }
+  .barre {
+    min-height: 48px;
+    padding-block: 2px;
+  }
+  .marque {
+    line-height: 40px;
+  }
+  .postes {
+    padding-block: 0;
+  }
+  .demo {
+    padding-block: 2px;
+  }
+  .alerte-sauvegarde {
+    padding: 4px 16px;
+    font-size: 14px;
+    line-height: 19px;
+  }
+  .onglet,
+  .sous-barre .onglet {
+    min-height: var(--cible);
+  }
+  .btn-fort {
+    min-height: var(--cible);
+  }
+  .annonce {
+    bottom: 72px;
+  }
+  /* La recherche et les catégories défilent avec les produits. */
+  .catalogue {
+    display: block;
+    overflow: auto;
+  }
+  .cat-liste {
+    overflow: visible;
+  }
+  .rappel {
+    min-height: 52px;
+    padding-block: 2px;
+  }
+  .solde {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 6px 12px;
+    padding-block: 6px;
+  }
+  .total {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: 14px;
+    line-height: 16px;
+  }
+  .total strong {
+    font-size: 22px;
+    line-height: 26px;
+  }
+  .total em {
+    font-size: 14px;
+    line-height: 16px;
+    text-align: left;
+  }
+  .solde .btn {
+    padding: 2px 10px;
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .recherche,
+  .detail-actions {
+    padding-block: 6px;
+  }
+  .detail-haut {
+    padding-top: 6px;
+  }
+  /* Les filtres du labo tiennent sur une ligne grâce à la liste des catégories. */
+  .labo-tete {
+    display: flex;
+    gap: 6px 8px;
+    padding-block: 4px;
+  }
+  .labo-tete .filtres {
+    display: none;
+  }
+  .cat-choix {
+    display: block;
+    flex: 1 1 180px;
+    max-width: 320px;
+  }
+  .compteur b {
+    height: var(--cible);
+  }
+  .fenetre-tete {
+    padding-top: 12px;
+  }
+  .fenetre-corps,
+  .remise .fenetre-corps {
+    padding-block: 10px 16px;
+    gap: 10px;
+  }
+  .remise-coche {
+    width: 64px;
+    height: 64px;
+  }
+  @container app (max-width: 1000px) {
+    /* Les onglets, juste dessous, donnent déjà ce nombre. */
+    .compteur {
+      display: none;
+    }
+  }
+  @container app (min-width: 481px) and (max-width: 1000px) {
+    .labo-onglet {
+      flex-flow: row wrap;
+      align-content: center;
+      column-gap: 6px;
+      min-height: 48px;
+      padding-block: 1px;
+    }
+    .labo-onglet i {
+      flex-basis: 100%;
+      line-height: 16px;
+    }
+  }
+  @container app (min-width: 641px) {
+    .marque {
+      font-size: 30px;
+    }
+    .filtre-date .champ input {
+      width: 140px;
+      padding-inline: 8px;
+    }
+    .filtre-date .filtre {
+      padding: 0 10px;
+    }
+  }
+  @container app (max-width: 640px) {
+    .barre {
+      min-height: 0;
+    }
+    .filtre-date {
+      flex: 1 1 290px;
+    }
+    .cat-choix {
+      max-width: none;
+    }
+  }
+}

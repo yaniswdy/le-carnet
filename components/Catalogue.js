@@ -4,8 +4,8 @@ import { etatProduit, rechercherProduits } from "../lib/catalogue";
 import { categories, produits } from "../lib/produits";
 import Icone from "./Icone";
 
-function Tuile({ produit, quantite, dateRetrait, onAjouter }) {
-  const { bloque, note } = etatProduit(produit, dateRetrait);
+function Tuile({ produit, quantite, dateRetrait, aujourdhui, onAjouter }) {
+  const { bloque, note } = etatProduit(produit, dateRetrait, aujourdhui);
   const auPanier = quantite !== undefined && !bloque;
 
   return (
@@ -32,7 +32,7 @@ function Tuile({ produit, quantite, dateRetrait, onAjouter }) {
   );
 }
 
-export default function Catalogue({ lignes, dateRetrait, onAjouter }) {
+export default function Catalogue({ lignes, dateRetrait, aujourdhui, onAjouter }) {
   const [recherche, setRecherche] = useState("");
   const [categorie, setCategorie] = useState("tout");
   const champ = useRef(null);
@@ -115,6 +115,7 @@ export default function Catalogue({ lignes, dateRetrait, onAjouter }) {
                   produit={produit}
                   quantite={lignes.find((ligne) => ligne.nomProduit === produit.nom)?.quantite}
                   dateRetrait={dateRetrait}
+                  aujourdhui={aujourdhui}
                   onAjouter={onAjouter}
                 />
               ))}

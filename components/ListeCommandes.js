@@ -9,14 +9,20 @@ import Icone from "./Icone";
 function Rang({ commande, choisie, maintenant, onChoisir }) {
   const { numero } = commande;
 
+  function choisir({ currentTarget, detail }) {
+    onChoisir(numero);
+    // Au clavier (detail 0), le focus entre dans le détail, sauf si le bouton de retour l'a déjà pris.
+    if (detail > 0) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement === currentTarget) {
+        document.querySelector(".detail [data-numero]").focus();
+      }
+    });
+  }
+
   return (
     // id : app/page.js y rend le focus quand le détail est refermé.
-    <button
-      id={`rang-${numero}`}
-      className="rang"
-      aria-pressed={choisie}
-      onClick={() => onChoisir(numero)}
-    >
+    <button id={`rang-${numero}`} className="rang" aria-pressed={choisie} onClick={choisir}>
       <span>
         <Fanion commande={commande} />
       </span>{" "}
