@@ -31,7 +31,7 @@ Je travaille dans une boulangerie en job étudiant. Les commandes y sont notées
 Le Carnet suit chaque commande avec un numéro et un statut, et montre à chaque poste ce qu'il a à faire.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Reçue] -->|Pâtissier| B[Acceptée]
     B -->|Vendeur| C[Confirmée]
     C -->|Pâtissier| D[En préparation]
