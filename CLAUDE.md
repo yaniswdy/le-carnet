@@ -29,7 +29,7 @@ Cahier des charges : docs/cahier-des-charges.pdf (docs/roadmap.md est prioritair
 ## Règles métier tranchées
 - Chaque changement de statut est réservé à un rôle : vendeur ou pâtissier. Retirée, Refusée et Annulée sont définitifs.
 - Un refus exige un motif non vide. Une annulation exige une confirmation et reste possible de Reçue à Prête.
-- Délai de 48 h : 20 pains ou plus au total, ou un produit marqué `commande48h`. Seuil provisoire, à garder dans une constante.
+- Délai de 48 h : un produit marqué `commande48h` (toute pâtisserie de plus de 6 parts). Aucun délai lié au nombre de produits à l'unité.
 - Commande à payer : « Encaisser et remettre » la passe en Payée et Retirée. Pas de vrai système de paiement.
 - Reporté : plafond du matin, modification d'une commande existante.
 
