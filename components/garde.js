@@ -1,7 +1,7 @@
 // Quand un clic change l'écran (statut, fenêtre, panneau de commande, enregistrement, ligne retirée,
 // annonce fermée), un autre bouton peut prendre la même place : le second clic d'un double clic ne doit
 // pas le déclencher. Une seule garde pour toute l'appli. Un clic ailleurs est voulu : il compte.
-// Jamais relancée par les tuiles ni par les boutons + et − : leurs clics rapides comptent tous.
+// Jamais relancée par les tuiles à l'unité ni par les boutons + et − : leurs clics rapides comptent tous.
 const DELAI_DOUBLE_CLIC_MS = 500;
 // Moins que l'écart entre deux boutons voisins, assez pour un doigt qui bouge un peu.
 const DISTANCE_DOUBLE_CLIC_PX = 40;

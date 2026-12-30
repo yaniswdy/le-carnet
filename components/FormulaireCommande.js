@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { verifierClient, verifierCommande, verifierRetrait } from "../lib/regles";
+import {
+  estAuPoids,
+  estLigneValide,
+  verifierClient,
+  verifierCommande,
+  verifierRetrait,
+} from "../lib/regles";
 import { ignorerEntreeMaintenue, relancerGarde } from "./garde";
 import Icone from "./Icone";
 import LignePanier from "./LignePanier";
@@ -64,6 +70,7 @@ export default function FormulaireCommande({
   aujourdhui,
   onDater,
   onModifierQuantite,
+  onFixerPoids,
   onRetirer,
   onAfficher,
   onEnregistrer,
@@ -72,6 +79,7 @@ export default function FormulaireCommande({
   const { champs } = erreurs;
   // Le panier a changé depuis le contrôle : le message n'est peut-être plus vrai.
   const erreurRegle = erreurs.lignes === lignes ? erreurs.regle : null;
+  const poidsInvalide = lignes.some((ligne) => estAuPoids(ligne) && !estLigneValide(ligne));
   // Avant le chargement du JavaScript, le navigateur enverrait le nom et le téléphone dans l'URL.
   const [pret, setPret] = useState(false);
   useEffect(() => setPret(true), []);
@@ -178,6 +186,7 @@ export default function FormulaireCommande({
                 dateRetrait={dateRetrait}
                 aujourdhui={aujourdhui}
                 onModifierQuantite={onModifierQuantite}
+                onFixerPoids={onFixerPoids}
                 onRetirer={onRetirer}
               />
             ))}
@@ -246,7 +255,7 @@ export default function FormulaireCommande({
           {total ? (
             <strong>{total}</strong>
           ) : (
-            <em>Corrigez les quantités invalides pour l’afficher</em>
+            <em>Corrigez les quantités {poidsInvalide && "ou poids "}invalides pour l’afficher</em>
           )}
         </p>
         <div>

@@ -108,6 +108,61 @@ dialog.fenetre::backdrop {
   grid-template-columns: minmax(40px, auto) minmax(0, 1fr);
   column-gap: 6px;
 }
+/* Produits au poids : « 10 000 g » est plus large qu'une quantité. Une commande sans poids ne change pas. */
+.bon-lignes:has(.au-poids) li {
+  grid-template-columns: minmax(78px, auto) minmax(0, 1fr);
+}
+.facture:has(.au-poids) li {
+  grid-template-columns: minmax(78px, auto) minmax(0, 1fr) auto;
+}
+.facture small {
+  display: block;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--cacao);
+}
+/* Le nom contourne la pastille du poids : un mot trop long passe dessous au lieu d'être coupé. */
+.tuile.au-poids.au-panier .tuile-nom {
+  padding-right: 0;
+  overflow-wrap: normal;
+}
+.tuile.au-poids.au-panier .tuile-nom::before {
+  content: "";
+  float: right;
+  width: 90px;
+  height: 24px;
+}
+@container app (max-width: 640px) {
+  .tuile.au-poids.au-panier {
+    padding-right: 110px;
+  }
+  .tuile.au-poids.au-panier .tuile-nom::before {
+    content: none;
+  }
+}
+@container app (max-width: 360px) {
+  .tuile.au-poids.au-panier .tuile-prix {
+    grid-area: 2 / 1;
+  }
+}
+.ligne-regle.au-poids input {
+  width: 92px;
+}
+/* Fenêtre sans fanion au-dessus du titre. */
+form > .fenetre-corps:first-child {
+  padding-top: 24px;
+}
+/* Petit écran : un montant de plus de 100 € passe sous « Montant » au lieu de le couper. */
+form > .fenetre-corps:first-child .reglement {
+  flex-wrap: wrap;
+}
+.fenetre input[type="number"] {
+  appearance: textfield;
+}
+.fenetre input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
 /* Colonne étroite : le jour et le client passent sous l'heure, au lieu de couper « Aujourd'hui ». */
 .bon-quand {
   flex-wrap: wrap;
