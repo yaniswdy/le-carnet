@@ -29,7 +29,9 @@ Cahier des charges : docs/cahier-des-charges.pdf (docs/roadmap.md est prioritair
 ## Règles métier tranchées
 - Chaque changement de statut est réservé à un rôle : vendeur ou pâtissier. Retirée, Refusée et Annulée sont définitifs.
 - Un refus exige un motif non vide. Une annulation exige une confirmation et reste possible de Reçue à Prête.
-- Délai de 48 h : un produit marqué `commande48h` (toute pâtisserie de plus de 6 parts). Aucun délai lié au nombre de produits à l'unité.
+- Délai de 48 h : un produit marqué `commande48h` (toute pâtisserie de plus de 6 parts), ou 3 kg cumulés de pains au poids dans la commande. Ni les brioches au poids ni les produits à l'unité ne comptent.
+- Vente au poids : grammes entiers, de 50 g à 10 kg par référence. Un nouvel ajout remplace le poids, sans cumul.
+- Une ligne au poids s'enregistre avec `quantite: 1`, le montant dans `prixUnitaire`, et `poids` et `prixKilo` à part : jamais de grammes dans `quantite`.
 - Commande à payer : « Encaisser et remettre » la passe en Payée et Retirée. Pas de vrai système de paiement.
 - Reporté : plafond du matin, modification d'une commande existante.
 

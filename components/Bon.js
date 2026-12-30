@@ -1,5 +1,5 @@
-import { formaterJour, formaterRetard, repartirLignes } from "../lib/affichage";
-import { statutsPossibles } from "../lib/regles";
+import { formaterJour, formaterQuantite, formaterRetard, repartirLignes } from "../lib/affichage";
+import { estAuPoids, statutsPossibles } from "../lib/regles";
 import { Fanion } from "./Fenetre";
 import Icone from "./Icone";
 
@@ -95,9 +95,12 @@ export default function Bon({
           </span>
         </div>
         <ul className="bon-lignes">
-          {visibles.map(({ libelle, quantite, horsFiltre }, rang) => (
-            <li key={rang} className={horsFiltre ? "hors-filtre" : ""}>
-              <b>{quantite} ×</b> <span>{libelle}</span>
+          {visibles.map((ligne, rang) => (
+            <li
+              key={rang}
+              className={`${ligne.horsFiltre ? "hors-filtre" : ""} ${estAuPoids(ligne) ? "au-poids" : ""}`}
+            >
+              <b>{formaterQuantite(ligne)}</b> <span>{ligne.libelle}</span>
             </li>
           ))}
         </ul>

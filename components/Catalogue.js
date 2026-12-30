@@ -1,31 +1,40 @@
 import { useEffect, useRef, useState } from "react";
-import { formaterMontant } from "../lib/affichage";
+import { formaterMontant, formaterQuantite } from "../lib/affichage";
 import { etatProduit, rechercherProduits } from "../lib/catalogue";
 import { categories, produits } from "../lib/produits";
+import { ignorerEntreeMaintenue } from "./garde";
 import Icone from "./Icone";
 
-function Tuile({ produit, quantite, dateRetrait, aujourdhui, onAjouter }) {
+function Tuile({ produit, ligne, dateRetrait, aujourdhui, onAjouter }) {
   const { bloque, note } = etatProduit(produit, dateRetrait, aujourdhui);
-  const auPanier = quantite !== undefined && !bloque;
+  const auPanier = ligne && !bloque;
+  const auPoids = produit.vente === "poids";
+  const quantite = auPoids ? ligne?.poids : ligne?.quantite;
 
   return (
     <button
-      className={`tuile ${auPanier ? "au-panier" : ""}`}
+      className={`tuile ${auPanier ? "au-panier" : ""} ${auPoids ? "au-poids" : ""}`}
       disabled={bloque}
-      onClick={() => onAjouter(produit)}
+      aria-haspopup={auPoids ? "dialog" : undefined}
+      // Sinon, Entrée maintenue pour valider le poids rouvrirait aussitôt la fenêtre.
+      onKeyDown={auPoids ? ignorerEntreeMaintenue : undefined}
+      onClick={({ currentTarget }) => onAjouter(produit, currentTarget)}
     >
       <span className="tuile-nom">
-        <span className="sr">Ajouter </span>
+        <span className="sr">{auPoids && auPanier ? "Modifier le poids de " : "Ajouter "}</span>
         {produit.libelle}
       </span>{" "}
       {auPanier && (
         <span className="tuile-qte">
           <span className="sr">Au panier : </span>
-          {Number.isFinite(quantite) ? quantite : "…"}
+          {Number.isFinite(quantite) ? (auPoids ? formaterQuantite(ligne) : quantite) : "…"}
         </span>
       )}{" "}
       <span className="tuile-bas">
-        <span className="tuile-prix">{formaterMontant(produit.prix)}</span>{" "}
+        <span className="tuile-prix">
+          {formaterMontant(produit.prix)}
+          {auPoids && "/kg"}
+        </span>{" "}
         {note && <span className="tuile-note">{note}</span>}
       </span>
     </button>
@@ -113,7 +122,7 @@ export default function Catalogue({ lignes, dateRetrait, aujourdhui, onAjouter }
                 <Tuile
                   key={produit.nom}
                   produit={produit}
-                  quantite={lignes.find((ligne) => ligne.nomProduit === produit.nom)?.quantite}
+                  ligne={lignes.find((ligne) => ligne.nomProduit === produit.nom)}
                   dateRetrait={dateRetrait}
                   aujourdhui={aujourdhui}
                   onAjouter={onAjouter}

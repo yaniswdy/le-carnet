@@ -20,7 +20,7 @@ Les six lots sont terminés.
 Catalogue complet, dernière évolution de la V1, en trois lots :
 
 1. 90 références à l'unité, calculs en centimes, anciens produits lisibles (terminé)
-2. Vente au poids : 14 références, saisie en grammes, seuil de 48 h, recherche élargie aux catégories
+2. Vente au poids : 14 références, saisie en grammes, seuil de 48 h, recherche élargie aux catégories (terminé)
 3. Finitions : raccourci clavier « Aller à la commande », confort avec 104 références sur ordinateur, tablette et mobile, non-régression globale
 
 À vérifier après le déploiement (voir `essais-telephone.md`) :

@@ -1,7 +1,13 @@
 import { useEffect, useRef } from "react";
-import { etatReglement, formaterJour, formaterMontant, formaterTelephone } from "../lib/affichage";
+import {
+  etatReglement,
+  formaterJour,
+  formaterMontant,
+  formaterQuantite,
+  formaterTelephone,
+} from "../lib/affichage";
 import { trouverProduit } from "../lib/produits";
-import { calculerTotal, statutsPossibles } from "../lib/regles";
+import { calculerTotal, estAuPoids, statutsPossibles } from "../lib/regles";
 import { Fanion } from "./Fenetre";
 import { relancerGarde } from "./garde";
 import Icone from "./Icone";
@@ -68,10 +74,14 @@ function Contenu({ commande, maintenant, onDemanderStatut }) {
           </p>
         )}
         <ul className="facture">
-          {commande.lignes.map(({ nomProduit, quantite, prixUnitaire }, rang) => (
-            <li key={rang}>
-              <b>{quantite} ×</b> <span>{trouverProduit(nomProduit)?.libelle ?? nomProduit}</span>{" "}
-              <b>{formaterMontant(calculerTotal([{ quantite, prixUnitaire }]))}</b>
+          {commande.lignes.map((ligne, rang) => (
+            <li key={rang} className={estAuPoids(ligne) ? "au-poids" : ""}>
+              <b>{formaterQuantite(ligne)}</b>{" "}
+              <span>
+                {trouverProduit(ligne.nomProduit)?.libelle ?? ligne.nomProduit}
+                {estAuPoids(ligne) && <small> {formaterMontant(ligne.prixKilo)}/kg</small>}
+              </span>{" "}
+              <b>{formaterMontant(calculerTotal([ligne]))}</b>
             </li>
           ))}
         </ul>

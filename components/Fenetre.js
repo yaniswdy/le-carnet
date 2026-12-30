@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { formaterJour, formaterMontant } from "../lib/affichage";
-import { libellesStatuts } from "../lib/regles";
+import {
+  calculerMontantPoids,
+  estPoidsValide,
+  libellesStatuts,
+  PLAGE_POIDS,
+  POIDS_MAX,
+  POIDS_MIN,
+} from "../lib/regles";
 import { ignorerEntreeMaintenue, relancerGarde } from "./garde";
 import Icone from "./Icone";
 
 // Fenêtre native : le navigateur bloque l'arrière-plan, gère Échap et place le focus sur le premier
-// élément utilisable. Le retour du focus est géré par app/page.js.
+// élément utilisable. Le retour du focus est géré par app/page.js,
+// ou par NouvelleCommande.js pour un poids.
 function Fenetre({ classe = "", onFermer, children }) {
   const reference = useRef(null);
 
@@ -143,6 +151,81 @@ export function FenetreAction({ commande, statut, onValider, onFermer }) {
               className={`btn btn-fort ${statut === "acceptee" ? "btn-principal" : "btn-danger-plein"}`}
             >
               {valider}
+            </button>
+          </div>
+        </div>
+      </form>
+    </Fenetre>
+  );
+}
+
+// ligne : celle du panier, dont le poids sera remplacé, ou undefined.
+export function FenetrePoids({ produit, ligne, onValider, onFermer }) {
+  const [saisie, setSaisie] = useState(ligne?.poids ?? "");
+  // Un nouvel objet à chaque envoi invalide : le champ reprend le focus à chaque fois. Avec Entrée, il
+  // l'a déjà : le message porte role="alert" pour être lu quand même.
+  const [erreur, setErreur] = useState(null);
+  const champ = useRef(null);
+  const poids = Number(saisie);
+  const valide = estPoidsValide(poids);
+
+  // Après l'affichage de l'erreur, pour qu'elle soit lue avec le champ.
+  useEffect(() => {
+    if (erreur) champ.current.focus();
+  }, [erreur]);
+
+  function envoyer(event) {
+    event.preventDefault();
+    if (valide) onValider(poids);
+    else setErreur({});
+  }
+
+  return (
+    <Fenetre onFermer={onFermer}>
+      <form noValidate onSubmit={envoyer}>
+        <div className="fenetre-corps">
+          <h2 id="titre-fenetre" className="titre-2">
+            {produit.libelle}
+          </h2>
+          <p>{formaterMontant(produit.prix)}/kg</p>
+          <div className={`champ ${erreur ? "en-erreur" : ""}`}>
+            <label htmlFor="poids">Poids en grammes</label>
+            <input
+              ref={champ}
+              id="poids"
+              type="number"
+              min={POIDS_MIN}
+              max={POIDS_MAX}
+              step="1"
+              inputMode="numeric"
+              autoComplete="off"
+              value={saisie}
+              onFocus={({ target }) => target.select()}
+              onChange={({ target }) => {
+                setSaisie(target.value);
+                setErreur(null);
+              }}
+              aria-invalid={Boolean(erreur)}
+              aria-describedby={erreur ? "erreur-poids" : undefined}
+            />
+            {erreur && (
+              <span id="erreur-poids" className="champ-erreur" role="alert">
+                Poids invalide : entrez {PLAGE_POIDS}
+              </span>
+            )}
+          </div>
+          <p className="reglement">
+            <span>Montant</span>{" "}
+            <strong>
+              {valide ? formaterMontant(calculerMontantPoids(poids, produit.prix)) : "…"}
+            </strong>
+          </p>
+          <div className="fenetre-actions">
+            <button type="button" className="btn btn-second btn-fort" onClick={onFermer}>
+              Retour
+            </button>
+            <button type="submit" className="btn btn-fort btn-principal">
+              {ligne ? "Modifier" : "Ajouter"}
             </button>
           </div>
         </div>

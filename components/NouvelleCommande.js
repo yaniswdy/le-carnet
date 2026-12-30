@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formaterMontant } from "../lib/affichage";
 import { augmenterQuantite } from "../lib/catalogue";
-import { calculerTotal, estQuantiteValide, jourLocal } from "../lib/regles";
+import { calculerTotal, creerLignePoids, estLigneValide, jourLocal } from "../lib/regles";
 import Catalogue from "./Catalogue";
+import { FenetrePoids } from "./Fenetre";
 import FormulaireCommande from "./FormulaireCommande";
 import { ignorerEntreeMaintenue, relancerGarde } from "./garde";
 
@@ -17,9 +18,13 @@ export default function NouvelleCommande({ onEnregistrer }) {
   // Appli laissée ouverte la nuit : les saisons suivent le nouveau jour sans attendre un clic.
   const [aujourdhui, setAujourdhui] = useState(() => jourLocal());
 
-  const valides = lignes.filter((ligne) => estQuantiteValide(ligne.quantite));
+  // Produit au poids dont la fenêtre est ouverte, et sa tuile.
+  const [aPeser, setAPeser] = useState(null);
+  const tuile = useRef(null);
+
+  const valides = lignes.filter(estLigneValide);
   const nombreArticles = valides.reduce((somme, ligne) => somme + ligne.quantite, 0);
-  // null : une quantité est à corriger.
+  // null : une quantité ou un poids est à corriger.
   const total = valides.length === lignes.length ? formaterMontant(calculerTotal(lignes)) : null;
 
   useEffect(() => {
@@ -34,12 +39,23 @@ export default function NouvelleCommande({ onEnregistrer }) {
       ?.focus();
   }, [affichage]);
 
+  // À la fermeture de la fenêtre. Explicite : sous WebKit, un clic ne donne pas le focus à la tuile.
+  useEffect(() => {
+    if (!aPeser) tuile.current?.focus({ preventScroll: true });
+  }, [aPeser]);
+
   function afficher(changements) {
     setAffichage((actuel) => ({ ...actuel, focus: [], ...changements }));
   }
 
   // Mises à jour à partir de l'état courant : des clics rapides comptent tous.
-  function ajouterProduit({ nom, prix }) {
+  function ajouterProduit(produit, bouton) {
+    const { nom, prix, vente } = produit;
+    if (vente === "poids") {
+      tuile.current = bouton;
+      setAPeser(produit);
+      return;
+    }
     setLignes((actuelles) =>
       actuelles.some((ligne) => ligne.nomProduit === nom)
         ? remplacerQuantite(actuelles, nom, augmenterQuantite)
@@ -49,6 +65,16 @@ export default function NouvelleCommande({ onEnregistrer }) {
 
   function modifierQuantite(nomProduit, calculer) {
     setLignes((actuelles) => remplacerQuantite(actuelles, nomProduit, calculer));
+  }
+
+  // Le nouveau poids remplace l'ancien. poids vaut "" quand le champ du panier est vide.
+  function fixerPoids({ nom, prix }, poids) {
+    const pesee = creerLignePoids(nom, prix, poids);
+    setLignes((actuelles) =>
+      actuelles.some((ligne) => ligne.nomProduit === nom)
+        ? actuelles.map((ligne) => (ligne.nomProduit === nom ? pesee : ligne))
+        : [...actuelles, pesee],
+    );
   }
 
   function retirerProduit(nomProduit) {
@@ -96,10 +122,22 @@ export default function NouvelleCommande({ onEnregistrer }) {
         aujourdhui={aujourdhui}
         onDater={setDateRetrait}
         onModifierQuantite={modifierQuantite}
+        onFixerPoids={fixerPoids}
         onRetirer={retirerProduit}
         onAfficher={afficher}
         onEnregistrer={enregistrer}
       />
+      {aPeser && (
+        <FenetrePoids
+          produit={aPeser}
+          ligne={lignes.find((ligne) => ligne.nomProduit === aPeser.nom)}
+          onValider={(poids) => {
+            fixerPoids(aPeser, poids);
+            setAPeser(null);
+          }}
+          onFermer={() => setAPeser(null)}
+        />
+      )}
     </div>
   );
 }

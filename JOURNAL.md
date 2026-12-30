@@ -518,3 +518,32 @@
 **En mes mots :** (pourquoi garder les produits retirés dans une liste à part plutôt que les supprimer ?)
 
 **Prochaine étape :** lot 2, vente au poids
+
+## 30/12/2026 – Catalogue complet, lot 2 : vente au poids
+
+**Fait :**
+- 14 références vendues au kilo : 104 au total
+- Fenêtre de saisie en grammes avec montant en direct ; un nouvel ajout remplace le poids
+- Poids affiché au panier, dans le détail et sur les bons du labo
+- Poids de 50 g à 10 kg par référence, délai de 48 h dès 3 kg cumulés de pains au poids
+- Recherche dans le nom ou la catégorie
+
+**Choix techniques :**
+- Quantité 1, montant dans le prix, poids et prix au kilo à part → une ancienne version affiche le bon montant, jamais 350 unités
+- Format de sauvegarde version 1 conservé → rien à convertir ; une version 2 aurait été écartée par les anciennes pages
+- Prix au kilo enregistré avec la commande → un changement de tarif ne touche pas les anciennes commandes
+- Montant arrondi au centime ligne par ligne → le total correspond aux lignes affichées
+
+**Tests :**
+- Vitest : 745 tests ; 7 anciens adaptés au catalogue élargi, 67 nouveaux
+- Compatibilité avec les deux versions déjà publiées : 61 vérifications, poids, prix et totaux intacts après changement de statut et nouvelle sauvegarde
+- Parcours joué sous Edge, Firefox et WebKit
+
+**Limites :**
+- Une ancienne page restée ouverte affiche « 1 × » et le montant, sans le poids
+- Au panier, l'erreur s'affiche pendant la frappe d'un poids : corrigé au lot 3
+- Vrai téléphone, Safari et lecteur d'écran non testés
+
+**En mes mots :** (pourquoi enregistrer une quantité de 1 et le poids à part, plutôt que 350 dans la quantité ?)
+
+**Prochaine étape :** lot 3, finitions et vérification finale
